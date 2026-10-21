@@ -12,8 +12,8 @@ Disable on touch devices — hover states don't exist there:
 
 ```css
 @media (hover: hover) and (pointer: fine) {
-  .card:hover { box-shadow: var(--shadowMd); }
-  .button:hover { background: var(--colorPrimaryHover); }
+  .card:hover { box-shadow: var(--shadowM); }
+  .button:hover { background: var(--fillBrandHover); }
 }
 ```
 

@@ -125,7 +125,7 @@ These backgrounds **must** behave as **full-bleed**: they span **edge to edge** 
 
 ```html
 <!-- Outer: full viewport width ONLY — background / gradient here -->
-<section class="full-bleed" style="background: linear-gradient(180deg, var(--colorPrimarySubtle) 0%, var(--colorSurface) 100%);">
+<section class="full-bleed" style="background: linear-gradient(180deg, var(--fillBrandSubtle) 0%, var(--surfaceBase) 100%);">
   <!-- Inner: section container — max-width, gutters, grid -->
   <div class="section-container">
     <div class="hero-grid"><!-- e.g. headline column + form column --></div>
@@ -188,7 +188,7 @@ Use cards when content needs to be:
 - Selected or acted on individually
 - Distinguished from surrounding content
 
-Card styling: `border-radius: var(--radius4xl)` · `box-shadow: var(--shadowMd)`
+Card styling: `border-radius: var(--radius4xl)` · primary cards: `box-shadow: var(--shadowXs)` · secondary cards: no shadow
 
 ### Card Spacing
 
@@ -202,7 +202,7 @@ Use flat surfaces (no card, just spacing + dividers) when:
 - Content is part of a continuous list or feed
 - Items are related and belong to the same group
 
-Divider: `border-bottom: var(--borderHairline) solid var(--colorBorder)`
+Divider: `border-bottom: var(--borderHairline) solid var(--borderDefault)`
 
 ### When to Use No Surface
 

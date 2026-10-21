@@ -187,19 +187,19 @@ weight="bold"      // hero headings, CTAs
 
 ## Color Values
 
-The `color` prop uses 7 intent-based values, each mapping 1:1 to a `--colorText{Prop}` semantic token:
+The `color` prop uses 7 intent-based values, each mapping 1:1 to a semantic text token:
 
 | Value | Token | Use case |
 |-------|-------|----------|
-| `primary` (default) | `--colorTextPrimary` | General use — headings, values, main content |
-| `secondary` | `--colorTextSecondary` | Subtext — captions, helpers, descriptions |
-| `invert` | `--colorTextInvert` | Text on dark/filled surfaces (opposite of current theme) |
-| `brand` | `--colorTextBrand` | Brand-colored text — links, emphasis |
-| `error` | `--colorTextError` | Error messages |
-| `success` | `--colorTextSuccess` | Success messages |
-| `static` | `--colorTextStatic` | Fixed color across themes — white in both light and dark |
+| `primary` (default) | `--textPrimary` | General use — headings, values, main content |
+| `secondary` | `--textSecondary` | Subtext — captions, helpers, descriptions |
+| `invert` | `--textInvert` | Text on dark/filled surfaces (opposite of current theme) |
+| `brand` | `--textBrand` | Brand-colored text — links, emphasis |
+| `error` | `--statusErrorText` | Error messages |
+| `success` | `--statusSuccessText` | Success messages |
+| `static` | `--textStaticLight` | Fixed color across themes — white in both light and dark |
 
-All tokens except `static` auto-adapt across light and dark themes. `static` produces an identical color (`greyWhite`) in both themes — use it for text that must remain fixed regardless of theme (e.g., white text on a photo overlay).
+All tokens except `static` auto-adapt across light and dark themes. `static` produces an identical color (`--solidGreyWhite`) in both themes — use it for text that must remain fixed regardless of theme (e.g., white text on a photo overlay).
 
 ## Common Patterns
 

@@ -2,7 +2,7 @@
 
 Performance is a product quality bar, not an optimization exercise. ACKO users are often on mid-range Android devices, on mobile networks, needing information fast.
 
-For animation performance rules, see `motion.md`.
+For animation performance rules, see the `acko-motion-system` skill (`references/physics.md`).
 
 ---
 

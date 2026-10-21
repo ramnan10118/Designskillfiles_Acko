@@ -1,21 +1,23 @@
 # UI Polish
 
-Fine-grained details that make ACKO feel premium and consistent. All values reference semantic tokens — never hardcode colors, spacing, radius, or shadow values.
+Fine-grained details that make ACKO feel premium and consistent. All values reference semantic or component tokens — never hardcode colors, spacing, radius, or shadow values.
 
 ---
 
 ## Focus States
 
-Never remove focus indicators. Use the canonical `--shadowFocusRing` token (defined in `shadows.md` as `0 0 0 3px var(--colorPrimaryRing)`) — not `outline`. This keeps focus consistent with the rest of the shadow system and avoids subpixel rendering issues at the element corner.
+Never remove focus indicators. Use the canonical focus pattern from `@acko/css` — **not** `outline`:
 
 ```css
 :focus-visible {
-  box-shadow: var(--shadowFocusRing);
+  box-shadow: 0 0 0 3px var(--borderFocus);
   border-radius: var(--radiusSm);
   outline: none;
 }
 :focus:not(:focus-visible) { box-shadow: none; }
 ```
+
+`--borderFocus` resolves to `alphaPrimaryA700` (light) / `alphaPrimaryA600` (dark). Component tokens like `--inputFieldFocusRing` alias the same semantic.
 
 Prefer `isolation: isolate` to create new stacking contexts instead of manipulating z-index directly.
 
@@ -25,6 +27,8 @@ Prefer `isolation: isolate` to create new stacking contexts instead of manipulat
 
 Must match real content dimensions and radius exactly. Never show zero states that snap to real data — always use skeletons for async content.
 
+Tokens: `--skeletonBase` · `--skeletonShimmer`
+
 ---
 
 ## Gradients
@@ -33,7 +37,7 @@ Use eased gradients. For content fade-outs, use `mask-image` instead of a gradie
 
 ### Marketing / hero section background (approved pattern)
 
-Use a **subtle vertical fade** from brand tint into the page surface — not raw hex. Keeps heroes on-brand without breaking the “mostly solid UI” rule for dense chrome.
+Use a **subtle vertical fade** from brand tint into the page surface — not raw hex. Keeps heroes on-brand without breaking the "mostly solid UI" rule for dense chrome.
 
 **When to use:** Full-bleed hero or landing strip above the fold. **Do not** use heavy gradients behind forms, tables, or dense data.
 
@@ -41,8 +45,8 @@ Use a **subtle vertical fade** from brand tint into the page surface — not raw
 
 | Stop | Token | Role |
 |------|--------|------|
-| Top (0%) | `--colorPrimarySubtle` | Light purple tint |
-| Bottom (100%) | `--colorSurface` | Page background — seamless blend |
+| Top (0%) | `--fillBrandSubtle` | Light purple tint |
+| Bottom (100%) | `--surfaceBase` | Page background — seamless blend |
 
 **React (inline style):**
 
@@ -50,7 +54,7 @@ Use a **subtle vertical fade** from brand tint into the page surface — not raw
 <section
   style={{
     background:
-      "linear-gradient(180deg, var(--colorPrimarySubtle) 0%, var(--colorSurface) 100%)",
+      "linear-gradient(180deg, var(--fillBrandSubtle) 0%, var(--surfaceBase) 100%)",
   }}
 >
   {/* Inner content still uses section container / max-width rules from layout.md */}
@@ -63,8 +67,8 @@ Use a **subtle vertical fade** from brand tint into the page surface — not raw
 .hero-surface {
   background: linear-gradient(
     180deg,
-    var(--colorPrimarySubtle) 0%,
-    var(--colorSurface) 100%
+    var(--fillBrandSubtle) 0%,
+    var(--surfaceBase) 100%
   );
 }
 ```
@@ -75,7 +79,7 @@ Use a **subtle vertical fade** from brand tint into the page surface — not raw
 
 ## Dark Mode
 
-CSS variable-based theming. **Never** use Tailwind `dark:` modifier. Disable transitions during theme switch to prevent flash:
+CSS variable-based theming via `[data-theme="light"]` / `[data-theme="dark"]`. **Never** use Tailwind `dark:` modifier. Disable transitions during theme switch to prevent flash:
 
 ```js
 function setTheme(theme) {
@@ -87,7 +91,7 @@ function setTheme(theme) {
 }
 ```
 
-See `colors-semantic.md` for the full dark theme token mappings.
+See `semantics.md` for the full dark theme token mappings.
 
 ---
 

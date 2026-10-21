@@ -4,50 +4,100 @@ description: Shadow tokens — primitive and semantic shadows for elevation hier
 
 # Shadow Tokens
 
-## Tiered Shadow Scale (Primitive)
+**Source of truth:** `@acko/tokens@2.0.3` → `tokens.css`
 
-| Token | Light | Use Case |
-|-------|-------|----------|
-| `--shadowXs` | `0 1px 2px rgba(0,0,0,0.04)` | Subtle depth |
-| `--shadowSm` | `0 1px 4px rgba(0,0,0,0.06)` | Light elevation |
-| `--shadowMd` | `0 2px 8px rgba(0,0,0,0.06)` | Medium elevation |
-| `--shadowLg` | `0px 2px 16px 4px rgba(0,0,0,0.04)` | Cards, dropdowns |
-| `--shadowXl` | `0 4px 24px rgba(0,0,0,0.10)` | Modals, dialogs |
-| `--shadow2xl` | `0 8px 32px rgba(0,0,0,0.14)` | Maximum elevation |
+---
 
-## Semantic Shadow Aliases
+## Primitive elevation (Figma: elevation/*)
+
+| Figma | CSS var | Value |
+|---|---|---|
+| `elevation/e0` | `--elevationE0` | `none` |
+| `elevation/e1` | `--elevationE1` | `0 1px 4px rgba(0,0,0,0.06)` |
+| `elevation/e2` | `--elevationE2` | `0 2px 8px rgba(0,0,0,0.06)` |
+| `elevation/e3` | `--elevationE3` | `0px 2px 16px 4px rgba(0,0,0,0.04)` |
+| `elevation/e4` | `--elevationE4` | `0 4px 24px rgba(0,0,0,0.10)` |
+| `elevation/e5` | `--elevationE5` | `0 8px 32px rgba(0,0,0,0.12)` |
+
+---
+
+## Effect-style shadows (Figma: Effect Styles)
+
+| CSS var | Use Case |
+|---|---|
+| `--shadowXs` | Primary card elevation; page Secondary surface elevation; `<Surface variant="secondary">` elevation |
+| `--shadowS` | Light elevation |
+| `--shadowM` | Medium elevation |
+| `--shadowL` | Cards, dropdowns |
+| `--shadowXl` | Modals, dialogs |
+
+`--shadowXs` value:
+```css
+0px 5px 10px 0px rgba(0,0,0,0.02),
+0px 18px 18px 0px rgba(0,0,0,0.02),
+0px 41px 25px 0px rgba(0,0,0,0.01)
+```
+
+**Legacy names removed:** `--shadowSm`, `--shadowMd`, `--shadowLg`, `--shadow2xl` → use `--shadowS`, `--shadowM`, `--shadowL`, `--shadowXl`.
+
+---
+
+## Semantic shadow aliases
 
 | Token | Maps to | Use Case |
-|-------|---------|----------|
-| `--shadowCard` | `--shadowLg` | Elevated cards |
-| `--shadowDropdown` | `--shadowLg` | Dropdown menus, popovers |
-| `--shadowModal` | `--shadowXl` | Modals, dialogs |
-| `--shadowSubtle` | `--shadowXs` | Small element depth |
+|---|---|---|
+| Dropdown panel | `--elevationDropdown` → `--elevationE4` | Dropdown menus, popovers |
 
-## Component Shadows
+---
 
-| Token | Light | Dark | Used by |
-|-------|-------|------|---------|
-| `--shadowBtnInner` | `inset 0 1px 2px rgba(255,255,255,0.28)` | `inset 0 1px 2px rgba(255,255,255,0.15)` | Primary, secondary buttons |
-| `--shadowBtnHover` | `0 4px 8px rgba(0,0,0,0.08)` | `0 4px 8px rgba(0,0,0,0.3)` | Button hover |
-| `--shadowBtnSecondaryHover` | `inset 0 2px 4px rgba(255,255,255,0.48)` | `inset 0 2px 4px rgba(0,0,0,0.2)` | Secondary hover |
-| `--shadowFocusRing` | `0 0 0 3px var(--colorPrimaryRing)` | same | All focusable elements |
+## Inner shadows
 
-> **Dark mode note:** Shadows are heavier in dark theme to remain visible on dark surfaces. `--shadowBorder` also adapts: `0 0 0 1px rgba(255,255,255,0.06)` in dark.
+| CSS var | Value |
+|---|---|
+| `--shadowInnerS` | `inset 0px 2px 4px -1px rgba(0,0,0,0.24)` |
+| `--shadowInnerM` | `inset 0px 2px 4px -1px rgba(0,0,0,0.24)` |
+| `--shadowInnerL` | `inset 0px 2px 4px -1px rgba(0,0,0,0.24)` |
 
-## Badge Gradient Pattern
+---
+
+## Focus ring
+
+Use the semantic border focus token — **not** a dedicated shadow token:
+
+```css
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--borderFocus);
+}
+```
+
+`--borderFocus` → `alphaPrimaryA700` (light) · `alphaPrimaryA600` (dark)
+
+Component-scoped focus rings alias the same semantic:
+- `--inputFieldFocusRing` → `--borderFocus`
+- `--textareaFocusRing` → `--borderFocus`
+- `--dropdownFocusRing` → `--borderSelected`
+
+**Legacy removed:** `--shadowFocusRing`, `--colorPrimaryRing`
+
+---
+
+## Badge gradient pattern
 
 Solid badges use a vertical gradient fill with a solid border — no shadows:
 
 ```css
-background: linear-gradient(0deg, var(--colorBadge-{color}-gradient-from), var(--colorBadge-{color}-gradient-to));
-border: 1px solid var(--colorBadge-{color}-border);
+background: linear-gradient(0deg, var(--badgePurpleGradientFrom), var(--badgePurpleGradientTo));
+border: 1px solid var(--badgePurpleBorder);
 ```
 
-Counter badges follow the same pattern with their own token set (`--colorCounter-{color}-*`).
+Counter badges: `--counter{Hue}GradientFrom/To/Border`
+
+---
 
 ## Rules
 
 - Shadows are heavier in dark mode to remain visible on dark surfaces
 - Prefer `box-shadow` over `border` for hairline edges
 - Never use harsh drop shadows — keep them diffused
+- Never use `outline:` for focus — use `box-shadow: 0 0 0 3px var(--borderFocus)`

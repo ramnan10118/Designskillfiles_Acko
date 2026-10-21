@@ -32,6 +32,7 @@ Because the base is `0.0625rem` (1/16 of a rem), all spacing scales proportional
 2. **Never use raw `px` values** for spacing — always use a Tailwind utility via `@apply`
 3. **Never use the old 4px-multiplier mapping** (`gap-2` for 8px is wrong; use `gap-8`)
 4. All spacing in component CSS goes through `@apply` — zero inline `px` values for gaps, padding, margins, or dimensions
+5. **Icon `size-*` utilities follow the same 1px scale** — `size-16` = 16px, `size-24` = 24px; `size-4` = 4px (not 16px). Standalone `@acko/icons` need explicit `size-*`. See `iconography.md`.
 
 ## Spacing Reference
 
@@ -131,11 +132,11 @@ Direct decimal values from 0 to 1. The token number represents the percentage (e
 
 | Token | Value | Use Case |
 |-------|-------|----------|
-| `--zDropdown` | 100 | Dropdown menus, select popups |
-| `--zSticky` | 150 | Sticky headers, floating elements |
-| `--zModal` | 200 | Modal dialogs, sheets |
-| `--zTooltip` | 300 | Tooltips, popovers |
-| `--zToast` | 400 | Toast notifications |
+| `--zDropdown` | 1000 | Dropdown menus, select popups |
+| `--zSticky` | 1100 | Sticky headers, floating elements |
+| `--zModal` | 1300 | Modal dialogs, sheets |
+| `--zToast` | 1400 | Toast notifications |
+| `--zTooltip` | 1500 | Tooltips, popovers |
 
 ## Responsive Breakpoints
 

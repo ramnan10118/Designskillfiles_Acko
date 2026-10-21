@@ -111,7 +111,7 @@ Never validate on every keystroke.
 
 ## Error Handling
 
-- Errors live directly below the field. Use `label-md` variant, `--colorErrorText`, `gap-4`
+- Errors live directly below the field. Use `label-md` variant, `--statusErrorText`, `gap-4`
 - Specific: "Enter a 10-digit mobile number" — not "Invalid phone number"
 - Solution-oriented, never blame the user, never technical language
 
