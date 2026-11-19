@@ -2,7 +2,7 @@
 
 > **Layer 1 of 6.** Raw values only. Never reference Primitives directly from a component or semantic token — always go through Brand (for brand-tinted roles) or Semantics (for neutrals).
 
-**Source of truth:** `@acko/tokens@2.0.3` → `tokens.css` (Figma: *Umbrella DS V1.0 / UM Variable Test*).
+**Source of truth:** `@acko/tokens@4.0.3` → `tokens.css` (Figma: *Umbrella DS V1.0 / UM Variable Test*).
 
 ---
 
@@ -10,10 +10,10 @@
 
 | Group | Figma path | CSS prefix | Purpose |
 |---|---|---|---|
-| Solid colors | `Color/Grey/*`, `Color/Purple/*`, … | `--solid{Hue}{step}` | Every hue ramp (50–950) + white/black |
-| Accent solids | `Color/Solid/{Hue}/*` | `--solid{Hue}{step}` | Blue, Cyan, Teal, Pink, Orange, Lime, Indigo |
+| Solid colors | `Color/Grey/*`, `Color/Purple/*`, … | `--solid{Hue}{step}` | Main hue ramps (50–950) + white/black |
+| Accent solids | `Color/Solid/{Hue}/*` | `--solid{Hue}{step}` | Blue, Cyan, Sage, Pink, Orange, Lime, Indigo |
 | Alpha | `Color/Alpha/{Hue}A/*` | `--alpha{Hue}A{step}` | Transparency scales |
-| Border widths | `border/*` | `--border{Width}` | Raw stroke widths |
+| Border widths | `border/*` | `--border{Width}` | Raw stroke widths (defined in the Foundations block of `tokens.css`) |
 | Elevation | `elevation/*` | `--elevationE{n}` | Raw shadow definitions |
 
 ---
@@ -25,21 +25,21 @@ Figma:  Color/{Hue}/{step}     →  CSS: --solid{Hue}{step}
 Figma:  Color/Alpha/{Hue}A/50 →  CSS: --alpha{Hue}A50
 
 Examples:
-  Color/Grey/50      → --solidGrey50
-  Color/Purple/600   → --solidPrimary600   (brand primary palette)
-  Color/Green/600    → --solidSecondary600 (brand secondary / AckoDrive)
-  Color/Alpha/GreyA/500 → --alphaGreyA500
+  Color/Grey/50          → --solidGrey50
+  Color/Purple/600       → --solidPurple600   (ACKO brand hue)
+  Color/Green/600        → --solidGreen600    (success / AckoDrive brand hue)
+  Color/Alpha/GreyA/A500 → --alphaGreyA500
 ```
 
-**Available main hues:** Grey, Purple (Primary), Green (Secondary), Red, Amber, Yellow
+**Available main hues:** Grey, Purple, Green, Red, Amber, Yellow
 
-**Available accent solids:** Blue, Cyan, Teal, Pink, Orange, Lime, Indigo
+**Available accent solids:** Blue, Cyan, Sage, Pink, Orange, Lime, Indigo
 
-**Step scale:** `50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950`
+**Step scale:** most hues ship `50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950`. Extra steps exist only where listed: Purple, Green and Pink add `150` and `850`; Lime adds `150`; Grey uses `50–800` in steps of 50 (no 850/900/950). Never assume a step exists — check the tables below or `tokens.css`.
 
 Special:
 - `Color/Grey/White` → `--solidGreyWhite` (`#ffffff`)
-- `Color/Grey/Black` → `--solidGreyBlack` / `--solidGrey900` (`#000000`)
+- `Color/Grey/Black` → `--solidGreyBlack` (`#000000`) — there is no `--solidGrey900`
 
 ---
 
@@ -64,50 +64,51 @@ Special:
 | 700 | `--solidGrey700` | `#141414` |
 | 750 | `--solidGrey750` | `#0f0f10` |
 | 800 | `--solidGrey800` | `#0a0a0a` |
-| 850 | `--solidGrey850` | `#050505` |
-| 900 / Black | `--solidGrey900` / `--solidGreyBlack` | `#000000` |
+| Black | `--solidGreyBlack` | `#000000` |
 
 ---
 
-## Purple / Primary (Color/Purple)
+## Purple (Color/Purple)
 
-ACKO brand anchors: `#f3f3ff` (50) · `#6841e6` (600) · `#241362` (950)
+ACKO brand anchors: `#f8f5ff` (50) · `#6841e6` (600) · `#2d1362` (950). Components never use these directly — the ACKO brand reaches them through `--brandPrimary*` (see `semantics.md` → Brand layer).
 
 | Figma | CSS var | Hex |
 |---|---|---|
-| 50 | `--solidPrimary50` | `#f3f3ff` |
-| 100 | `--solidPrimary100` | `#e1e0fe` |
-| 150 | `--solidPrimary150` | `#d1cffd` |
-| 200 | `--solidPrimary200` | `#c1bdfc` |
-| 300 | `--solidPrimary300` | `#a69cf9` |
-| 400 | `--solidPrimary400` | `#8e7cf4` |
-| 500 | `--solidPrimary500` | `#795dee` |
-| 600 | `--solidPrimary600` | `#6841e6` |
-| 700 | `--solidPrimary700` | `#5a1fd4` |
-| 800 | `--solidPrimary800` | `#3a1ba5` |
-| 850 | `--solidPrimary850` | `#33198f` |
-| 900 | `--solidPrimary900` | `#2b1678` |
-| 950 | `--solidPrimary950` | `#241362` |
+| 50 | `--solidPurple50` | `#f8f5ff` |
+| 100 | `--solidPurple100` | `#f2ebff` |
+| 150 | `--solidPurple150` | `#ebe2fe` |
+| 200 | `--solidPurple200` | `#d9cefd` |
+| 300 | `--solidPurple300` | `#bca8fa` |
+| 400 | `--solidPurple400` | `#987cf4` |
+| 500 | `--solidPurple500` | `#7f5dee` |
+| 600 | `--solidPurple600` | `#6841e6` |
+| 700 | `--solidPurple700` | `#5a1fd4` |
+| 800 | `--solidPurple800` | `#491ba5` |
+| 850 | `--solidPurple850` | `#40198f` |
+| 900 | `--solidPurple900` | `#371678` |
+| 950 | `--solidPurple950` | `#2d1362` |
 
 ---
 
-## Green / Secondary (Color/Green)
+## Green (Color/Green)
 
-Used for success states and AckoDrive brand override.
+Used for success states and as the AckoDrive brand hue (`[data-brand="ackodrive"]`).
 
 | Figma | CSS var | Hex |
 |---|---|---|
-| 50 | `--solidSecondary50` | `#f0fdf4` |
-| 100 | `--solidSecondary100` | `#dcfce7` |
-| 200 | `--solidSecondary200` | `#bbf7d0` |
-| 300 | `--solidSecondary300` | `#86efac` |
-| 400 | `--solidSecondary400` | `#4ade80` |
-| 500 | `--solidSecondary500` | `#22c55e` |
-| 600 | `--solidSecondary600` | `#16a34a` |
-| 700 | `--solidSecondary700` | `#15803d` |
-| 800 | `--solidSecondary800` | `#166534` |
-| 900 | `--solidSecondary900` | `#14532d` |
-| 950 | `--solidSecondary950` | `#052e16` |
+| 50 | `--solidGreen50` | `#f0fdf4` |
+| 100 | `--solidGreen100` | `#e3fdec` |
+| 150 | `--solidGreen150` | `#cbfbdc` |
+| 200 | `--solidGreen200` | `#bbf7d0` |
+| 300 | `--solidGreen300` | `#86efac` |
+| 400 | `--solidGreen400` | `#4ade80` |
+| 500 | `--solidGreen500` | `#27c05f` |
+| 600 | `--solidGreen600` | `#16a34a` |
+| 700 | `--solidGreen700` | `#15803d` |
+| 800 | `--solidGreen800` | `#145c2f` |
+| 850 | `--solidGreen850` | `#124a28` |
+| 900 | `--solidGreen900` | `#07401f` |
+| 950 | `--solidGreen950` | `#052e16` |
 
 ---
 
@@ -115,8 +116,8 @@ Used for success states and AckoDrive brand override.
 
 | Figma | CSS var | Hex |
 |---|---|---|
-| 50 | `--solidRed50` | `#fef2f2` |
-| 100 | `--solidRed100` | `#fee2e2` |
+| 50 | `--solidRed50` | `#fff5f5` |
+| 100 | `--solidRed100` | `#ffe6e6` |
 | 200 | `--solidRed200` | `#fecaca` |
 | 300 | `--solidRed300` | `#fca5a5` |
 | 400 | `--solidRed400` | `#f87171` |
@@ -167,14 +168,14 @@ Used for success states and AckoDrive brand override.
 
 ## Accent solids (Color/Solid/*)
 
-Each accent hue follows the same 50–950 scale. CSS prefix matches hue name:
+Each accent hue follows the 50–950 scale (Pink adds 150/850, Lime adds 150). CSS prefix matches hue name:
 
 | Hue | CSS prefix | Example |
 |---|---|---|
 | Blue | `--solidBlue*` | `--solidBlue600` = `#2563eb` |
 | Cyan | `--solidCyan*` | `--solidCyan600` = `#0891b2` |
-| Teal | `--solidTeal*` | `--solidTeal600` = `#0891b2` |
-| Pink | `--solidPink*` | `--solidPink600` = `#db2777` |
+| Sage | `--solidSage*` | `--solidSage600` = `#48735e` (Acko Clinic secondary hue) |
+| Pink | `--solidPink*` | `--solidPink600` = `#db2777` (Acko Clinic brand hue) |
 | Orange | `--solidOrange*` | `--solidOrange600` = `#eb740a` |
 | Lime | `--solidLime*` | `--solidLime600` = `#45a316` |
 | Indigo | `--solidIndigo*` | `--solidIndigo600` = `#4f46e5` |
@@ -185,20 +186,20 @@ Full hex values ship in `@acko/tokens/tokens.css`.
 
 ## Alpha scales (Color/Alpha/*)
 
+Every alpha scale uses the steps `00, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 950`.
+
 | Scale | CSS prefix | Format |
 |---|---|---|
-| GreyA (black alpha) | `--alphaGreyA{step}` | `rgba(0,0,0, …)` — steps: 00, 50, 100…950 |
-| WhiteA | `--alphaWhiteA{step}` | `rgba(255,255,255, …)` |
-| PrimaryA (purple) | `--alphaPrimaryA{step}` | `rgba(153,116,249, …)` — brand tint overlays |
-| RedA | `--alphaRedA{step}` | `rgba(239,68,68, …)` — error overlays |
+| GreyA (black alpha) | `--alphaGreyA{step}` | `rgba(0,0,0, …)` — A50 = 0.05 … A950 = 0.95 |
+| WhiteA | `--alphaWhiteA{step}` | `rgba(255,255,255, …)` — same opacities as GreyA |
+| PurpleA | `--alphaPurpleA{step}` | `rgba(153,116,249, …)` — ACKO brand tints (via `--brandAlpha*`) |
+| RedA | `--alphaRedA{step}` | `rgba(239,68,68, …)` up to A400; A500+ use `rgba(220,38,38, …)` — error overlays |
 
-Fine-grained aliases (legacy compat): `--alphaGreyA04`, `--alphaPrimaryA02`, `--alphaRedA100`, etc.
+Tinted scales (A50 = 0.04 … A950 = 0.96) also ship for `OrangeA`, `YellowA`, `GreenA`, `LimeA`, `CyanA`, `AmberA`, `BlueA`, `PinkA`, `IndigoA` and `TealA` (`--alpha{Hue}A{step}`). There are no fine-grained aliases (`--alphaGreyA04` etc. were removed).
 
-**Common uses:**
-- `--alphaGreyA400` — modal scrim (light mode)
-- `--alphaGreyA500` — modal scrim (dark mode)
-- `--alphaPrimaryA700` — focus ring tint (light)
-- `--alphaPrimaryA600` — focus ring tint (dark)
+**Common uses (always through the semantic token):**
+- `--alphaGreyA400` / `--alphaGreyA500` — modal scrim, light / dark (`--surfaceOverlayDefault`)
+- `--alphaPurpleA300` — focus ring tint in both themes (`--brandAlphaMedium` → `--borderFocus`)
 
 ---
 
@@ -206,10 +207,10 @@ Fine-grained aliases (legacy compat): `--alphaGreyA04`, `--alphaPrimaryA02`, `--
 
 | Figma | CSS var | Value |
 |---|---|---|
-| `border/none` | `--borderNone` | `0px` |
-| `border/hairline` | `--borderHairline` | `1px` (0.5px on retina — see `scales.md`) |
-| `border/control` | `--borderControl` | `2px` |
-| `border/heavy` | `--borderHeavy` | `4px` |
+| `border/none` | `--borderNone` | `0rem` |
+| `border/hairline` | `--borderHairline` | `0.0625rem` (1px) |
+| `border/control` | `--borderControl` | `0.125rem` (2px) |
+| `border/heavy` | `--borderHeavy` | `0.25rem` (4px) |
 
 ---
 
@@ -224,7 +225,7 @@ Fine-grained aliases (legacy compat): `--alphaGreyA04`, `--alphaPrimaryA02`, `--
 | `elevation/e4` | `--elevationE4` | `0 4px 24px rgba(0,0,0,0.10)` |
 | `elevation/e5` | `--elevationE5` | `0 8px 32px rgba(0,0,0,0.12)` |
 
-Effect-style shadows (used by cards, dropdowns): `--shadowXs`, `--shadowS`, `--shadowM`, `--shadowL`, `--shadowXl` — see `shadows.md`.
+Role aliases: `--elevationCard` (E3), `--elevationPopover` (E2), `--elevationModal` (E4). Effect-style shadows: `--shadowXs`, `--shadowS`, `--shadowM`, `--shadowL`, `--shadowXl` — see `shadows.md`.
 
 ---
 
@@ -234,4 +235,4 @@ Effect-style shadows (used by cards, dropdowns): `--shadowXs`, `--shadowS`, `--s
 2. **Never use Primitives for stroke/fill on a canvas layer.** The variable scope is intentionally hidden from pickers.
 3. **Adding a new hue?** Add the full 50–950 ramp here first, then create Brand aliases, then wire into Semantics.
 4. **Step naming:** always numeric (`600`), never words like `dark` or `light` — those belong in Semantics role names.
-5. **Legacy names removed:** `--grey50`, `--purple600`, `--blackA7` etc. do not exist in v2.0.3 — use `--solidGrey50`, `--solidPrimary600`, `--alphaGreyA500`.
+5. **Legacy names removed in 4.0.3:** `--solidPrimary{n}` → `--solidPurple{n}` · `--solidSecondary{n}` → `--solidGreen{n}` · `--alphaPrimaryA{n}` → `--alphaPurpleA{n}` · `--solidGrey900` → `--solidGreyBlack` · `--solidTeal*` → gone (use `--solidCyan*`; `--alphaTealA*` remains) · fine-grained alphas (`--alphaGreyA04`) → nearest `--alphaGreyA{step}`. Older `--grey50`, `--purple600`, `--blackA7` also do not exist.

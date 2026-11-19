@@ -1,16 +1,16 @@
 ---
-description: Typography — font family, type scale tokens, weight rules, sizing, and the <Typography> component API
+description: Typography — font family, role-based text styles, weight rules, sizing, and the <Typography> component API
 globs: "**/*.css,**/*.tsx"
 alwaysApply: true
 ---
 
 # Typography
 
-Token definitions, component API, and usage rules for all text in ACKO products.
+Token definitions, component API, and usage rules for all text in ACKO products. Applies to `@acko/typography`, `@acko/css` and `@acko/tokens` **4.0.3**.
 
 ## Rule — Never Use Raw HTML Text Tags
 
-Never use `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, `<p>`, `<span>`, `<label>` for text rendering. Always use `<Typography variant="...">` from `@acko/typography`.
+Never use `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, `<p>`, `<span>`, `<label>` for text rendering. Always use `<Typography textStyle="...">` from `@acko/typography`.
 
 ```tsx
 // ❌ Never do this
@@ -19,7 +19,7 @@ Never use `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, `<p>`, `<span>`, `<lab
 </h1>
 
 // ✅ Always do this
-<Typography variant="display-lg" weight="bold">
+<Typography textStyle="display-xl">
   Car insurance that protects you
 </Typography>
 ```
@@ -28,23 +28,29 @@ Never use `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, `<p>`, `<span>`, `<lab
 
 ```tsx
 import { Typography } from "@acko/typography";
+// Also exported: TEXT_STYLES (array of every textStyle) and the TextStyle / TypographyColor / TypographyAlign types
 ```
 
 ## Props
 
 | Prop | Type | Required | Notes |
 |------|------|----------|-------|
-| `variant` | `TypographyVariant` | ✅ Yes | Always required |
-| `weight` | `TypographyWeight` | No | Only override when needed |
-| `color` | `TypographyColor` | No | Use instead of inline color styles |
-| `align` | `TypographyAlign` | No | Use instead of inline `textAlign` |
+| `textStyle` | `TextStyle` | ✅ Yes | Always required. Size, line-height, letter-spacing **and weight** all come from it |
+| `color` | `TypographyColor` | No | Default `primary`. Use instead of inline color styles |
+| `align` | `"left" \| "center" \| "right"` | No | Default `left`. Use instead of inline `textAlign` |
 | `as` | `React.ElementType` | No | Override the rendered HTML tag |
 | `truncate` | `boolean` | No | Single-line truncation with ellipsis |
+| `italic` | `boolean` | No | Italic style |
+| `underline` | `boolean` | No | Underline |
 | `className` | `string` | No | For Tailwind utility classes only |
+
+There is **no `variant` prop and no `weight` prop** in 4.0.3. Weight is part of the text style name (`body-md-regular`, `body-md-medium`, `body-md-semibold`). To change weight, pick a different text style.
+
+Default element when `as` is omitted: `display-*` → `<h1>`, `heading-xl` / `heading-2xl` → `<h2>`, other `heading-*` → `<h3>`, `body-*` / `article-*` → `<p>`, `label-*` / `helper-*` → `<span>`.
 
 ## Font Family
 
-**Euclid Circular B** — all text across the system.
+**Euclid Circular B** — all text across the system. Per-brand font token: `--brandTypefaceFont` (`--typefaceFamily` is a legacy alias of it).
 
 ```css
 font-family: 'Euclid Circular B', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -52,229 +58,256 @@ font-family: 'Euclid Circular B', -apple-system, BlinkMacSystemFont, sans-serif;
 
 CDN base: `https://pub-c050457d48794d5bb9ffc2b4649de2c1.r2.dev/Euclid%20Font/`
 
-Weights: Light (300), Regular (400), Medium (500), Semibold (600), Bold (700).
+`@acko/tokens/tokens.css` declares `@font-face` for Light (300) through Bold (700), with italics. The text styles only use three weights: **Regular (400), Medium (500), Semibold (600)** — tokens `--typefaceWeightRegular`, `--typefaceWeightMedium`, `--typefaceWeightSemibold`. There is no Bold weight token.
 
-## Type Scale
+## Text Styles
 
-Each level is expressed as 4 sub-tokens in `tokens.css`:
+44 role-based styles in six categories. Each one is a CSS class `.acko-text-{textStyle}` in `@acko/css/typography.css`, built from the `--typefaceSize*`, `--typefaceLineHeight*` and `--typefaceWeight*` tokens in `@acko/tokens/tokens.css`. Letter-spacing has no token — it is set per style in the class.
 
-- `--font-{level}-size` — font-size
-- `--font-{level}-line` — line-height
-- `--font-{level}-spacing` — letter-spacing
-- `--font-{level}-weight` — font-weight
+### Display (marketing, heroes) — all Semibold 600
 
-### Display (marketing, heroes)
+| textStyle | Size | Line Height | Letter Spacing |
+|-----------|------|-------------|----------------|
+| `display-2xl` | 60px (3.75rem) | 64px | -1.2px |
+| `display-xl` | 48px (3rem) | 52px | -0.96px |
+| `display-lg` | 40px (2.5rem) | 44px | -0.6px |
+| `display-md` | 32px (2rem) | 36px | -0.32px |
 
-| Level | Size | Line Height | Letter Spacing | Weight |
-|-------|------|-------------|----------------|--------|
-| `--fontDisplayXl-*` | 72px | 80px | -2px | Bold 700 |
-| `--fontDisplayLg-*` | 56px | 64px | -1.5px | Bold 700 |
-| `--fontDisplayMd-*` | 48px | 56px | -1px | Bold 700 |
-| `--fontDisplaySm-*` | 40px | 48px | -0.5px | Semibold 600 |
+### Heading (UI sections, card titles) — all Semibold 600
 
-### Heading (UI sections)
+| textStyle | Size | Line Height | Letter Spacing |
+|-----------|------|-------------|----------------|
+| `heading-2xl` | 28px | 36px | -0.14px |
+| `heading-xl` | 24px | 30px | -0.12px |
+| `heading-lg` | 20px | 26px | -0.1px |
+| `heading-md` | 16px | 22px | -0.08px |
+| `heading-sm` | 14px | 20px | 0 |
+| `heading-xs` | 12px | 16px | 0 |
 
-| Level | Size | Line Height | Letter Spacing | Weight |
-|-------|------|-------------|----------------|--------|
-| `--fontHeadingXl-*` | 32px | 40px | -0.5px | Semibold 600 |
-| `--fontHeadingLg-*` | 24px | 32px | -0.3px | Semibold 600 |
-| `--fontHeadingMd-*` | 20px | 28px | -0.2px | Semibold 600 |
-| `--fontHeadingSm-*` | 18px | 24px | 0px | Semibold 600 |
+### Body (running text, descriptions)
 
-### Body (content)
+| textStyle | Size | Line Height | Weights |
+|-----------|------|-------------|---------|
+| `body-lg-*` | 16px | 24px | `regular`, `medium` |
+| `body-md-*` | 14px | 20px | `regular`, `medium`, `semibold` |
+| `body-sm-*` | 12px | 18px | `regular`, `medium` |
 
-| Level | Size | Line Height | Letter Spacing | Weight |
-|-------|------|-------------|----------------|--------|
-| `--fontBodyLg-*` | 18px | 28px | 0px | Regular 400 |
-| `--fontBodyMd-*` | 16px | 24px | 0px | Regular 400 |
-| `--fontBodySm-*` | 14px | 20px | 0px | Regular 400 |
+### Label (UI labels, controls, values)
 
-### Labels & Utility
+| textStyle | Size | Line Height | Weights | Letter Spacing |
+|-----------|------|-------------|---------|----------------|
+| `label-3xl-semibold` | 28px | 34px | `semibold` only | -0.14px |
+| `label-2xl-*` | 20px | `normal` | `regular`, `medium`, `semibold` | 0 |
+| `label-xl-*` | 18px | 24px | `regular`, `medium`, `semibold` | 0 |
+| `label-lg-*` | 16px | 22px | `regular`, `medium`, `semibold` | 0 |
+| `label-md-*` | 14px | 20px | `regular`, `medium`, `semibold` | 0 |
+| `label-sm-*` | 12px | 16px | `regular`, `medium`, `semibold` | 0 |
+| `label-xs-*` | 10px | 14px | `regular`, `medium`, `semibold` | 0.1px |
 
-| Level | Size | Line Height | Letter Spacing | Weight |
-|-------|------|-------------|----------------|--------|
-| `--fontLabelLg-*` | 14px | 20px | 0.1px | Medium 500 |
-| `--fontLabelMd-*` | 12px | 16px | 0.2px | Medium 500 |
-| `--fontLabelSm-*` | 11px | 14px | 0.3px | Medium 500 |
-| `--fontCaption-*` | 12px | 16px | 0px | Regular 400 |
-| `--fontOverline-*` | 11px | 16px | 0.5px | Semibold 600 |
+### Helper (captions, footnotes, helper text)
+
+| textStyle | Size | Line Height | Weights | Letter Spacing |
+|-----------|------|-------------|---------|----------------|
+| `helper-sm-*` | 12px | 16px | `regular`, `medium` | 0 |
+| `helper-xs-*` | 10px | 14px | `regular`, `medium` | 0.1px |
+
+### Article (long-form reading — generous line-height)
+
+| textStyle | Size | Line Height | Weights |
+|-----------|------|-------------|---------|
+| `article-lg-*` | 16px | 26px | `regular`, `semibold` |
+| `article-md-*` | 14px | 24px | `regular`, `semibold` |
+
+`*` = the weight suffix. Only the combinations listed exist — e.g. there is no `body-lg-semibold` or `helper-sm-semibold`. The full list is the `TEXT_STYLES` export.
 
 ### Example usage in CSS
 
+Prefer `<Typography>`. When you must style a non-React element, apply the class (`class="acko-text-heading-xl"`) or use the same tokens the class uses:
+
 ```css
 .my-heading {
-  font-size: var(--fontHeadingLgSize);
-  line-height: var(--fontHeadingLgLine);
-  letter-spacing: var(--fontHeadingLgSpacing);
-  font-weight: var(--fontHeadingLgWeight);
+  font-size: var(--typefaceSize2xl);         /* 24px */
+  line-height: var(--typefaceLineHeightXl);  /* 30px */
+  font-weight: var(--typefaceWeightSemibold);
+  letter-spacing: -0.12px;                   /* = heading-xl */
 }
 ```
 
 ## Tailwind Mapping
 
+Tailwind's `text-*` sizes carry their own line-heights, which don't match the ACKO text styles — prefer `<Typography>` or an `acko-text-*` class.
+
 | Token | Tailwind equivalent |
 |-------|-------------------|
-| 11px | `text-[11px]` |
-| 12px / `--fontCaptionSize` | `text-xs` |
-| 14px / `--fontBodySmSize` | `text-sm` |
-| 16px / `--fontBodyMdSize` | `text-base` |
-| 18px / `--fontBodyLgSize` | `text-lg` |
-| 20px / `--fontHeadingMdSize` | `text-xl` |
-| 24px / `--fontHeadingLgSize` | `text-2xl` |
-| Weight 400 | `font-normal` |
+| 10px / `--typefaceSize2xs` | `text-[10px]` |
+| 12px / `--typefaceSizeXs` | `text-xs` |
+| 14px / `--typefaceSizeSm` | `text-sm` |
+| 16px / `--typefaceSizeBase` | `text-base` |
+| 18px / `--typefaceSizeLg` | `text-lg` |
+| 20px / `--typefaceSizeXl` | `text-xl` |
+| 24px / `--typefaceSize2xl` | `text-2xl` |
+| Weight 400 | `font-regular` (or `font-normal`) |
 | Weight 500 | `font-medium` |
 | Weight 600 | `font-semibold` |
-| Weight 700 | `font-bold` |
 
 ## Button Font Sizes (Intentionally Hardcoded)
 
-Buttons use their own scale — not body tokens:
+Buttons use their own scale — set in `@acko/css/button.css`, not via `<Typography>`. All Medium (500):
 
-| Size | Font | Tailwind |
-|------|------|----------|
-| xs | 12px | `text-xs` |
-| sm | 14px | `text-sm` |
-| md | 16px | `text-base` |
-| lg | 18px | `text-lg` |
-| xl | 20px | `text-xl` |
+| Size | Font | Matches | Tailwind |
+|------|------|---------|----------|
+| xs | 12px | Label/SM | `text-xs` |
+| sm | 14px | Label/MD | `text-sm` |
+| md | 16px | Label/LG | `text-base` |
+| lg | 18px | Label/XL | `text-lg` |
+| xl | 20px | Label/2XL | `text-xl` |
 
-## Variants — Component Usage
+## Text Styles — Component Usage
 
 ### Display (hero headings, marketing headlines)
 ```tsx
-<Typography variant="display-xl">Largest hero heading</Typography>
-<Typography variant="display-lg">Primary hero heading</Typography>
-<Typography variant="display-md">Secondary hero heading</Typography>
-<Typography variant="display-sm">Smaller hero heading</Typography>
+<Typography textStyle="display-2xl">Largest hero heading</Typography>
+<Typography textStyle="display-xl">Primary hero heading</Typography>
+<Typography textStyle="display-lg">Secondary hero heading</Typography>
+<Typography textStyle="display-md">Smaller hero heading</Typography>
 ```
 
 ### Heading (section titles, card titles)
 ```tsx
-<Typography variant="heading-xl">Page section title</Typography>
-<Typography variant="heading-lg">Sub-section title</Typography>
-<Typography variant="heading-md">Card title</Typography>
-<Typography variant="heading-sm">Small card title or step title</Typography>
+<Typography textStyle="heading-2xl">Page section title</Typography>
+<Typography textStyle="heading-xl">Sub-section title</Typography>
+<Typography textStyle="heading-lg">Card title</Typography>
+<Typography textStyle="heading-md">Small card title or step title</Typography>
+<Typography textStyle="heading-sm">List group heading</Typography>
 ```
 
 ### Body (paragraphs, descriptions)
 ```tsx
-<Typography variant="body-lg">Lead paragraph or subtitle</Typography>
-<Typography variant="body-md">Default body text</Typography>
-<Typography variant="body-sm">Supporting text, descriptions</Typography>
+<Typography textStyle="body-lg-regular">Lead paragraph or subtitle</Typography>
+<Typography textStyle="body-md-regular">Default body text</Typography>
+<Typography textStyle="body-sm-regular">Small supporting text</Typography>
+<Typography textStyle="body-md-medium">Emphasised body text, alert titles</Typography>
 ```
 
-### Label (form labels, UI labels)
+### Label (UI labels, values, controls)
 ```tsx
-<Typography variant="label-lg">Large form label</Typography>
-<Typography variant="label-md">Default form label</Typography>
-<Typography variant="label-sm">Small form label</Typography>
+<Typography textStyle="label-lg-medium">Large UI label</Typography>
+<Typography textStyle="label-md-medium">Default UI label</Typography>
+<Typography textStyle="label-sm-medium">Small UI label</Typography>
+<Typography textStyle="label-3xl-semibold">₹2,094</Typography> {/* large amounts */}
 ```
 
-### Utility
+### Helper & Article
 ```tsx
-<Typography variant="caption">Fine print, timestamps, metadata</Typography>
-<Typography variant="overline">Eyebrow text above headings</Typography>
+<Typography textStyle="helper-sm-regular">Fine print, timestamps, metadata, field hints</Typography>
+<Typography textStyle="article-md-regular">Long-form reading — policy wording, T&Cs, help articles</Typography>
 ```
 
-## Weight Values
+## Weight
+
+Weight is chosen by the text style's suffix — there is no `weight` prop:
 
 ```tsx
-weight="regular"   // default body text
-weight="medium"    // slightly emphasised
-weight="semibold"  // section titles, card titles
-weight="bold"      // hero headings, CTAs
+textStyle="body-md-regular"   // default body text (400)
+textStyle="body-md-medium"    // slightly emphasised (500)
+textStyle="body-md-semibold"  // strong emphasis (600)
+textStyle="heading-lg"        // display & heading styles are always Semibold (600)
 ```
 
 ## Color Values
 
-The `color` prop uses 7 intent-based values, each mapping 1:1 to a semantic text token:
+The `color` prop uses 7 intent-based values:
 
-| Value | Token | Use case |
+| Value | 4.0.3 token for this intent | Use case |
 |-------|-------|----------|
 | `primary` (default) | `--textPrimary` | General use — headings, values, main content |
 | `secondary` | `--textSecondary` | Subtext — captions, helpers, descriptions |
-| `invert` | `--textInvert` | Text on dark/filled surfaces (opposite of current theme) |
-| `brand` | `--textBrand` | Brand-colored text — links, emphasis |
-| `error` | `--statusErrorText` | Error messages |
-| `success` | `--statusSuccessText` | Success messages |
+| `invert` | `--textInverse` | Text on dark/filled surfaces (opposite of current theme) |
+| `brand` | `--textBrandDefault` | Brand-colored text — links, emphasis |
+| `error` | `--textStatusError` | Error messages |
+| `success` | `--textStatusSuccess` | Success messages |
 | `static` | `--textStaticLight` | Fixed color across themes — white in both light and dark |
 
 All tokens except `static` auto-adapt across light and dark themes. `static` produces an identical color (`--solidGreyWhite`) in both themes — use it for text that must remain fixed regardless of theme (e.g., white text on a photo overlay).
+
+> **Known issue in `@acko/css` 4.0.3:** the `invert`, `brand`, `error` and `success` classes still point at pre-v2 variable names that `tokens.css` no longer defines, so without a fix, text with those colors inherits its parent's color. The ACKO boilerplate's `src/index.css` ships a compatibility shim that maps these to 4.0.3 tokens. Keep that block; if a project wasn't set up from the boilerplate, copy it in.
 
 ## Common Patterns
 
 ### Hero section heading + subtext
 ```tsx
-<Typography variant="display-lg" weight="bold">
+<Typography textStyle="display-xl">
   Car insurance that protects you, not just your car
 </Typography>
-<Typography variant="body-lg" color="secondary">
+<Typography textStyle="body-lg-regular" color="secondary">
   Get comprehensive cover starting at ₹2,094/year.
 </Typography>
 ```
 
 ### Section title + supporting text
 ```tsx
-<Typography variant="heading-xl" weight="bold">
+<Typography textStyle="heading-2xl">
   Why ACKO is different
 </Typography>
-<Typography variant="body-lg" color="secondary">
+<Typography textStyle="body-lg-regular" color="secondary">
   Built from scratch as a digital insurer.
 </Typography>
 ```
 
 ### Card title + description
 ```tsx
-<Typography variant="heading-md" weight="semibold">
+<Typography textStyle="heading-lg">
   Instant digital policy
 </Typography>
-<Typography variant="body-sm" color="secondary">
+<Typography textStyle="body-md-regular" color="secondary">
   Buy in 2 minutes flat. No paperwork.
 </Typography>
 ```
 
 ### Form label
 ```tsx
-<Typography variant="label-md" weight="medium">
-  Car Registration Number
+{/* Same style TextInput and Dropdown use for their md label.
+    For a real <label htmlFor>, use @acko/label or the input's own label prop. */}
+<Typography textStyle="body-md-medium">
+  Car registration number
 </Typography>
 ```
 
 ### Eyebrow + headline
 ```tsx
-<Typography variant="overline" color="brand">
+<Typography textStyle="label-sm-semibold" color="brand">
   Trusted by 50 lakh+ car owners
 </Typography>
-<Typography variant="display-md" weight="bold">
+<Typography textStyle="display-lg" as="h2">
   Insurance built for people who hate insurance
 </Typography>
 ```
 
 ### Caption / fine print
 ```tsx
-<Typography variant="caption" color="secondary">
+<Typography textStyle="helper-sm-regular" color="secondary">
   IRDAI Licence No. 157 · No spam. No follow-up calls.
 </Typography>
 ```
 
 ## Rules
 
-- Minimum 14px for body text, 12px for labels, 11px absolute minimum
-- Medium (500) for emphasis in body — not Bold
-- Semibold (600) for headings, Bold (700) only for display
-- Tighter letter-spacing for large text, looser for small text
+- Minimum 14px for running body text (`body-md-*`, `article-md-*`), 12px for supporting text and labels (`body-sm-*`, `label-sm-*`, `helper-sm-*`); 10px (`*-xs-*`) is the absolute minimum — badges, counters and micro labels only
+- Medium (500) for emphasis in body — pick the `-medium` style. Use `body-md-semibold` only for strong emphasis
+- Display and heading styles are always Semibold (600). Bold (700) is not part of any text style — never apply it
+- Letter-spacing is baked into each style (negative on display and large headings, +0.1px on `xs`) — don't override it
 - Use `text-wrap: balance` on headings
 - `font-variant-numeric: tabular-nums` for dynamic numbers
 - **Never hardcode** `fontSize`, `fontWeight`, `lineHeight`, or `letterSpacing` in inline styles
-- **Never use** `clamp()` for font sizing — the variant handles responsive sizing automatically
+- **Never use** `clamp()` for font sizing — responsive sizing is a text-style swap in CSS (see responsiveness.md)
 - **Never use** `color` in inline styles for text — use the `color` prop instead
-- **Always pick** the closest variant to your intent — do not approximate with raw styles
+- **Always pick** the closest text style to your intent — do not approximate with raw styles
 - **Use `as` prop** when semantic HTML matters but visual style differs:
 
 ```tsx
-// Renders as <h1> but styled as heading-md
-<Typography variant="heading-md" as="h1" weight="bold">
-  Page Title
+// Renders as <h1> but styled as heading-lg
+<Typography textStyle="heading-lg" as="h1">
+  Page title
 </Typography>
 ```
 
@@ -293,21 +326,21 @@ h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 ```
 
-- One `h1` per screen
+- One `h1` per screen — every `display-*` style renders `<h1>` by default, so pass `as="h2"` (or similar) to any second display-styled text
 - Never rely on color alone for hierarchy — size and weight first
 - Never change font weight on hover (causes layout shift)
 
 ## Font Loading
 
-Preload critical fonts. Use `font-display: swap`.
+`@acko/tokens/tokens.css` already loads Euclid Circular B from the CDN with `font-display: swap`. Preload the critical file from the same URL:
 
 ```html
-<link rel="preload" href="/fonts/EuclidCircularB-Regular.otf" as="font" type="font/opentype" crossorigin />
+<link rel="preload" href="https://pub-c050457d48794d5bb9ffc2b4649de2c1.r2.dev/Euclid%20Font/EuclidCircularB-Regular.otf" as="font" type="font/opentype" crossorigin />
 ```
 
 ## Text Casing
 
-All UI text must follow **sentence case** — capitalize only the first word and proper nouns/exceptions. This applies across the entire system: headings, buttons, labels, tabs, breadcrumbs, navigation items, links, and toast actions.
+All UI text must follow **sentence case** — capitalize only the first word and proper nouns/exceptions. This applies across the entire system: headings, buttons, labels, tabs, breadcrumbs, navigation items, links, badges, and toast actions.
 
 > Capitalize only the first word of a text label. All other words are lowercase unless they are proper nouns or fall under the exceptions below.
 
@@ -368,11 +401,11 @@ City names, state names, country names, and person names retain their standard c
 
 ### All-caps emphasis
 
-Words like `FREE`, `NEW`, `SAVE` must remain lowercase in button, label, and navigation text. All-caps emphasis belongs in the `<Badge>` component (which defaults to `textCase="uppercase"`) — not in text labels.
+Words like `FREE`, `NEW`, `SAVE` must remain lowercase in button, label, and navigation text. Call them out with a `<Badge>` next to the text instead — not with caps in the label.
 
 - `Get a free quote` — correct (button)
 - `Get a FREE quote` — incorrect (button)
-- `FREE` — correct (inside a `<Badge>`)
+- `Free` — correct (inside a `<Badge>`)
 
 ### Common nouns
 
@@ -390,4 +423,4 @@ Product and coverage terms like `premium`, `claim`, `policy`, `cover` are common
 | Toast action labels | Yes |
 | Dialog action buttons | Yes |
 | Headings | Yes |
-| Badge | No — Badge has its own `textCase` prop (`uppercase` or `sentence`, default: `uppercase`). See `badge.react.mdc` → **Text Case Selection** for the decision table. |
+| Badge | Yes — `@acko/badge` 4.0.3 has no `textCase` prop and renders the label exactly as written (Figma badge labels are sentence case) |

@@ -6,18 +6,20 @@ Fine-grained details that make ACKO feel premium and consistent. All values refe
 
 ## Focus States
 
-Never remove focus indicators. Use the canonical focus pattern from `@acko/css` — **not** `outline`:
+Never remove focus indicators. Use the focus pattern `@acko/css` uses (checkbox, radio, card, surface) — a `box-shadow` ring, **not** `outline`:
 
 ```css
 :focus-visible {
-  box-shadow: 0 0 0 3px var(--borderFocus);
+  box-shadow: 0 0 0 2px var(--borderFocus);
   border-radius: var(--radiusSm);
   outline: none;
 }
 :focus:not(:focus-visible) { box-shadow: none; }
 ```
 
-`--borderFocus` resolves to `alphaPrimaryA700` (light) / `alphaPrimaryA600` (dark). Component tokens like `--inputFieldFocusRing` alias the same semantic.
+Button-like controls (`@acko/button`, chip, OTP) use a two-ring halo instead: `box-shadow: 0 0 0 2px var(--buttonFocusRingInner), 0 0 0 4px var(--buttonFocusRingOuter);` (inner gap = `--surfacePagePrimary`, outer = `--borderFocus`).
+
+`--borderFocus` resolves to `--brandAlphaMedium` (ACKO: `--alphaPurpleA300`) in both light and dark, and follows `data-brand`. Component tokens `--checkboxBorderFocus`, `--radioBorderFocus`, `--dropdownFocusRing`, `--textareaFocusRing`, `--inputFieldFocusRing` and `--tabsFocusRing` alias the same semantic.
 
 Prefer `isolation: isolate` to create new stacking contexts instead of manipulating z-index directly.
 
@@ -27,7 +29,7 @@ Prefer `isolation: isolate` to create new stacking contexts instead of manipulat
 
 Must match real content dimensions and radius exactly. Never show zero states that snap to real data — always use skeletons for async content.
 
-Tokens: `--skeletonBase` · `--skeletonShimmer`
+Use `<Skeleton>` from `@acko/skeleton` (`variant`: `text` · `circular` · `rectangular` · `rounded`; `animation`: `pulse` · `wave` · `none`; `width` / `height` / `lines`). There are no `--skeleton*` tokens in 4.0.3. Skeleton's 4.0.3 CSS still references the removed `--colorDisabledBg` / `--colorSurface`; The ACKO boilerplate's `src/index.css` ships a compatibility shim that maps these to 4.0.3 tokens. Keep that block; if a project wasn't set up from the boilerplate, copy it in.
 
 ---
 
@@ -45,8 +47,8 @@ Use a **subtle vertical fade** from brand tint into the page surface — not raw
 
 | Stop | Token | Role |
 |------|--------|------|
-| Top (0%) | `--fillBrandSubtle` | Light purple tint |
-| Bottom (100%) | `--surfaceBase` | Page background — seamless blend |
+| Top (0%) | `--surfaceBrandSubtle` | Subtle brand tint (theme-aware) |
+| Bottom (100%) | `--surfacePagePrimary` | Page background — seamless blend |
 
 **React (inline style):**
 
@@ -54,7 +56,7 @@ Use a **subtle vertical fade** from brand tint into the page surface — not raw
 <section
   style={{
     background:
-      "linear-gradient(180deg, var(--fillBrandSubtle) 0%, var(--surfaceBase) 100%)",
+      "linear-gradient(180deg, var(--surfaceBrandSubtle) 0%, var(--surfacePagePrimary) 100%)",
   }}
 >
   {/* Inner content still uses section container / max-width rules from layout.md */}
@@ -67,8 +69,8 @@ Use a **subtle vertical fade** from brand tint into the page surface — not raw
 .hero-surface {
   background: linear-gradient(
     180deg,
-    var(--fillBrandSubtle) 0%,
-    var(--surfaceBase) 100%
+    var(--surfaceBrandSubtle) 0%,
+    var(--surfacePagePrimary) 100%
   );
 }
 ```

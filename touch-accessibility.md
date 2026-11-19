@@ -13,7 +13,7 @@ Disable on touch devices — hover states don't exist there:
 ```css
 @media (hover: hover) and (pointer: fine) {
   .card:hover { box-shadow: var(--shadowM); }
-  .button:hover { background: var(--fillBrandHover); }
+  .button:hover { background: var(--surfaceActionHover); }
 }
 ```
 
@@ -74,7 +74,7 @@ const modKey = isMac ? '⌘' : 'Ctrl';
 Every icon-only button must have `aria-label`:
 
 ```html
-<button aria-label="Close"><CloseIcon aria-hidden="true" /></button>
+<button aria-label="Close"><Close aria-hidden="true" /></button>
 ```
 
 ### ARIA for Dynamic Content

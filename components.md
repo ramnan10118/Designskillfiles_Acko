@@ -1,23 +1,23 @@
 # ACKO Umbrella DS — Component Tokens
 
-> **Layer 6 of 6.** One token per component role. Single `Value` mode — Light/Dark resolves automatically through the alias chain (Component → Semantics → Brand → Primitives). Never holds raw values or Primitives references directly.
+> **Layer 6 of 6.** One token per component role. Single `Value` mode — Light/Dark resolves automatically through the alias chain (Component → Semantics → Brand → Primitives). Never holds raw values.
 
-**Source of truth:** `@acko/tokens@2.0.3` → `tokens.css` (Component Tokens section).
+**Source of truth:** `@acko/tokens@4.0.3` → `tokens.css` (Component Tokens section). Shipped variant mappings: `@acko/css@4.0.3` → `<component>.css`.
 
 ---
 
 ## The rule
 
-Every component token is exactly one alias to a **Semantics** token (for color) or a **Foundations** token (for spacing/radius/elevation). No per-mode entries. No RGB literals. No skipping to Brand or Primitives.
+Every component token is exactly one alias — to a **Semantics** token wherever one matches the Figma value in both Light and Dark (or to another component token, e.g. `--dropdownBorder → --inputFieldBorder`). Only when no semantic token matches does it alias a **Brand** token (e.g. `--sliderTrackActiveFrom → --brandSelectionDefault`). No per-mode entries. No RGB literals.
 
 ```
 Figma path                    CSS var                         Alias chain
-button/fill/primaryDefault → --buttonFillPrimaryDefault  →  --fillBrand → --brandPrimary → --solidPrimary600
-inputField/fill            → --inputFieldFill            →  --surfaceFillInput → --solidGreyWhite
-card/fill/default          → --cardFillDefault           →  --surfaceFillDefault → --solidGrey50
+button/fill/primaryDefault → --buttonFillPrimaryDefault  →  --surfaceActionDefault → --brandActionDefault → --brandPrimary950 → --solidPurple950
+inputField/fill            → --inputFieldFill            →  --surfaceInputDefault → --solidGreyWhite
+card/fill/default          → --cardFillDefault           →  --surfaceCardDefault → --solidGreyWhite
 ```
 
-**Legacy `--color*` component tokens are removed in v2.0.3.** Always use the component-scoped names below.
+**v1 component token names are removed in 4.0.3.** Always use the names below. Renames that matter: `--chip*` → `--chipSelector*` · `--switch*` → `--toggle*` · `--badgeCountText` → `--badgeCountTextLight` / `--badgeCountTextDark` · `--inputFieldBorderError` → `--inputFieldBorderErrorTop` / `--inputFieldBorderErrorBottom` · `--radioBorderSelected` → `--radioBorderSelectedTop` / `--radioBorderSelectedBottom` · `--progressLabelText` → `--progressLabel` · `--calendarDateOutOfMonth` → `--calendarDateMuted` · `--drawerBg` → `--bottomSheetSurface`. Removed with no replacement: `--cardFillHighlight`, `--cardFillDisable`, `--cardBorderDisable`, `--surfacePrimaryBg`, `--surfaceSecondaryBg`, `--dialogBg`, `--skeletonBase`, `--paginationActiveBg`, `--toastInfoSurface` (and the rest of those groups).
 
 ---
 
@@ -38,154 +38,167 @@ Figma path                      CSS var (camelCase, no slashes)
 ## All component tokens (Figma → CSS var)
 
 ### accordion/
-`--accordionBodyText` · `--accordionBorder` · `--accordionFill` · `--accordionIcon` · `--accordionTitleText` · `--accordionTitleHover` · `--accordionTitleDisabled`
+`--accordionBodyText` · `--accordionBorder` · `--accordionFill` · `--accordionFillHover` · `--accordionHeaderHover` · `--accordionIcon` · `--accordionTitleText` · `--accordionTitleHover` · `--accordionTitleDisabled`
 
 ### alert/
 `--alertBodyText`
 
-Per severity — maps to `--alert{Severity}{Role}`:
-`--alertErrorSurface` · `--alertErrorBorder` · `--alertErrorText` · `--alertErrorIcon`
-`--alertInfoSurface` · `--alertInfoBorder` · `--alertInfoText` · `--alertInfoIcon`
-`--alertSuccessSurface` · `--alertSuccessBorder` · `--alertSuccessText` · `--alertSuccessIcon`
-`--alertWarningSurface` · `--alertWarningBorder` · `--alertWarningText` · `--alertWarningIcon`
+Per severity — maps to `--alert{Severity}{Role}` (Severity = Info, Success, Warning, Error):
+`Surface` · `Border` · `Text` · `Icon` · `GradientFrom` · `GradientVia` · `GradientTo` · `BorderFrom` · `BorderTo`
+e.g. `--alertErrorSurface` · `--alertErrorBorder` · `--alertErrorText` · `--alertErrorIcon` · `--alertErrorGradientFrom` · `--alertErrorBorderTo`
 
 ### avatar/
-`--avatarFill` · `--avatarText` · `--avatarStatusOnline` · `--avatarStatusOffline` · `--avatarStatusAway`
+`--avatarFill` · `--avatarText` · `--avatarNameText` · `--avatarSubtext` · `--avatarStatusOnline` · `--avatarStatusOffline` · `--avatarStatusAway`
+`--avatarStoryRing` · `--avatarStoryGap` · `--avatarProgressRing` · `--avatarProgressTrack`
 
 ### badge/
-`--badgeCountText`
+`--badgeCountTextLight` · `--badgeCountTextDark`
 
-Per hue — `--badge{Hue}{Role}` (Hue = Purple, Green, Blue, Orange, Pink, Gray, Black):
-`Fill` · `Icon` · `Text` · `GradientFrom` · `GradientTo` · `Border` · `Outline` · `CounterFill`
+Per hue — `--badge{Hue}{Role}` (Hue = Purple, Green, Blue, Orange, Red, Pink, Grey, Black):
+`Fill` · `Icon` · `Text` · `GradientFrom` · `GradientTo` · `CounterFill`
 
-_(Black has no border/outline/counter/gradient leaves)_
+_(Only Grey adds `Border` · `Outline`. Black has no `CounterFill`.)_
+
+### bottomSheet/ (used by `@acko/drawer`)
+`--bottomSheetSurface` · `--bottomSheetScrim` · `--bottomSheetTitle` · `--bottomSheetDescription` · `--bottomSheetContent` · `--bottomSheetHandle`
 
 ### breadcrumb/
 `--breadcrumbText` · `--breadcrumbLink` · `--breadcrumbLinkHover` · `--breadcrumbCurrent` · `--breadcrumbSeparator`
 
 ### button/
-**Fill:** `--buttonFillPrimaryDefault/Hover/Active/Disabled` · `--buttonFillSecondaryDefault/Hover/Active/Disabled` · `--buttonFillGhostDefault/Hover/Active/Disabled` · `--buttonFillInvertedDefault/Hover/Active/Disabled` · `--buttonFillDangerDefault/Hover/Active/Disabled`
+Maps to `@acko/button` variants: `primary`, `secondary`, `ghost`, `link`, `destructive-low`, `destructive-high`, `primary-on-dark`, `secondary-on-dark`, `ghost-on-dark`, `link-on-dark`, `destructive-on-dark`, `white`, `translucent`.
 
-**Border:** `--buttonBorderSecondaryDefault/Disabled` · `--buttonBorderDefaultGradientTop/Bottom` · `--buttonBorderDangerTop/Bottom`
+**Fill:** `--buttonFillPrimaryDefault/Hover/Active/Disabled/Text` · `--buttonFillSecondaryDefault/Hover/Active/Disabled/Text/Border` · `--buttonFillGhostDefault/Hover/Active/Disabled/Text` · `--buttonFillDangerDefault/Hover/Active/Disabled` · `--buttonFillDangerHighDefault/Hover/Active/Text` · `--buttonFillDangerLowText` · `--buttonFillLinkText/TextHover/TextPressed/TextDisabled`
+
+**Fill — dark / static surfaces:** `--buttonFillPrimaryOnDarkDefault/Hover/Active/Disabled/Text` · `--buttonFillSecondaryOnDarkHover/Active/Text` · `--buttonFillGhostOnStaticDefault/Hover/Active/Disabled/Text/TextDisabled` · `--buttonFillDangerOnStaticDefault/Hover/Active/Disabled/Text/TextDisabled` · `--buttonFillLinkOnStaticText/TextHover/TextPressed/TextDisabled` · `--buttonFillWhiteDefault/Hover/Active/Disabled/Text/TextDisabled` · `--buttonFillTranslucentDefault/Hover/Active/Disabled/Text/TextDisabled`
+
+**Border:** `--buttonBorderSecondaryDefault/Disabled` · `--buttonBorderSecondaryOnDarkDefault/Disabled` · `--buttonBorderDefaultGradientTop/Bottom` · `--buttonBorderDangerDefault` · `--buttonBorderDangerOnStaticDefault` · `--buttonBorderWhiteDefault`
+
+**Other:** `--buttonTextDisabled` · `--buttonTextOnStaticDisabled` · `--buttonFocusRingInner/Outer` · `--buttonFocusRingOnStaticInner/Outer` · `--buttonFillNotificationDot` · `--buttonBorderNotificationDot`
+**Loading:** `--buttonLoadingSpinnerOn{Solid,Subtle,Danger,Static,StaticSolid}` · `--buttonLoadingTrackOn{Solid,Subtle,Danger,Static,StaticSolid}`
 
 ### calendar/
-`--calendarBorder` · `--calendarDayLabel` · `--calendarDateDefault` · `--calendarDateOutOfMonth`
-`--calendarSelectedBg` · `--calendarSelectedText` · `--calendarRangeBand` · `--calendarRangeBg` · `--calendarRangeText`
-`--calendarHoverBg` · `--calendarCellHoverBg` · `--calendarTodayText`
+`--calendarBorder` · `--calendarDayLabel` · `--calendarWeekday` · `--calendarNavIcon` · `--calendarDateDefault` · `--calendarDateMuted`
+`--calendarSelectedBg` · `--calendarSelectedBackground` · `--calendarSelectedBorder` · `--calendarSelectedText` · `--calendarRangeBand` · `--calendarRangeBg` · `--calendarRangeText`
+`--calendarHoverBg` · `--calendarCellHoverBg` · `--calendarTodayText` · `--calendarTodayBorder`
 
 ### card/
-**Fill:** `--cardFillDefault` · `--cardFillHighlight` · `--cardFillHover` · `--cardFillDisable` · `--cardFillGhost` · `--cardFillStaticWhite` · `--cardFillStaticBlack`
-**Border:** `--cardBorderDefault` · `--cardBorderDisable` · `--cardBorderBrand`
+**Fill:** `--cardFillDefault` · `--cardFillMuted` · `--cardFillAccent` · `--cardFillHover` · `--cardFillGhost` · `--cardFillStaticWhite` · `--cardFillStaticBlack`
+**Border:** `--cardBorderDefault` · `--cardBorderSecondary` · `--cardBorderBrand`
 
-**`@acko/card` + `@acko/css@2.0.6` variant mapping:** Primary and secondary both use `--cardFillDefault` + `--cardBorderDefault`. Primary adds `--shadowXs` only. `--cardFillHighlight` is **not** used for card fill or border. If `--cardBorderDefault` resolves too grey vs Figma (`#ffffff`), fix the token alias in `@acko/tokens`, not `card.css`.
+**`@acko/card` + `@acko/css@4.0.3` variant mapping:**
 
-### surface/ (component tokens for `@acko/surface`)
-**Fill:** `--surfacePrimaryBg` · `--surfaceSecondaryBg`
-**Border (token only — not applied in shipped CSS):** `--surfacePrimaryBorder` · `--surfaceSecondaryBorder`
+| `variant` | Fill | Border | Shadow |
+|---|---|---|---|
+| `"primary"` | `--cardFillDefault` | `--cardBorderDefault` | `--shadowXs` |
+| `"secondary"` | `--cardFillDefault` | `--cardBorderSecondary` | none |
+| `"muted"` | `--cardFillMuted` | `--cardBorderSecondary` | none |
+| `"accent"` | `--cardFillAccent` | `--cardBorderSecondary` | none |
+| `"ghost"` | `--cardFillGhost` | none | none |
 
-**`@acko/surface` variant mapping (shipped CSS):**
+All borders are `--borderHairline` wide. Tappable cards (`onTap`) switch to `--cardFillHover` while pressed. Fix wrong-looking colours in the token alias in `@acko/tokens`, not in `card.css`.
 
-| `variant` | Fill token | Shadow |
+### surface/ (`@acko/surface`)
+No `--surface*Bg` component tokens — `surface.css` reads semantic tokens directly.
+
+**`@acko/surface` variant mapping (Figma / `specs` intent):**
+
+| `variant` | Fill token | Border |
 |---|---|---|
-| `"primary"` | `--surfacePrimaryBg` → `--surfaceFillDefault` | none |
-| `"secondary"` | `--surfaceSecondaryBg` → `--surfaceFillSubtle` | `--shadowXs` |
-| `"staticBlack"` | `--surfaceStaticBlack` | none |
-| `"staticWhite"` | `--surfaceStaticWhite` | none |
-| `"brand"` | `--surfaceAccent` | none |
-| `"brandLight"` | `--surfaceAccentLight` | none |
-| `"inverted"` | `--surfaceInverted` | none |
+| `"primary"` | `--surfacePagePrimary` ¹ | none |
+| `"secondary"` | `--surfacePageSecondary` ¹ | none |
+| `"staticBlack"` | `--surfaceStaticBlack` | `--cardBorderSecondary` |
+| `"staticWhite"` | `--surfaceStaticWhite` | `--cardBorderSecondary` |
+| `"brand"` | `--surfacePageBrand` ¹ | `--cardBorderSecondary` |
+| `"brandLight"` | `--surfaceBrandLight` | `--cardBorderSecondary` |
+| `"inverted"` | `--surfacePageInverse` ¹ | `--cardBorderSecondary` |
 
-**Page vs component:** Page primary background = `--surfaceBase` (flat). Page secondary bands = **`<Surface variant="secondary">`** (full-bleed: `w-full rounded-none`; inset: inside `section-container`). Do not hand-apply `--surfaceSecondaryBg` when `@acko/surface` is available.
+No shadow and no radius on any variant (square corners). `padding`: `sm` 12px · `md` 20px · `lg` 24px.
+
+¹ `surface.css` 4.0.3 still reads the removed v1 names `--surfaceBasePrimary`, `--surfaceBaseSecondary`, `--surfaceBrand` and `--surfaceInverted`, so without a fix these four variants render with no background. The ACKO boilerplate's `src/index.css` ships a compatibility shim that maps these to 4.0.3 tokens. Keep that block; if a project wasn't set up from the boilerplate, copy it in.
+
+**Page vs component:** Page primary background = `--surfacePagePrimary` (flat). Page secondary bands = **`<Surface variant="secondary">`** (full-bleed: `w-full`; inset: inside `section-container`). Do not hand-apply page tokens to bands when `@acko/surface` is available.
 
 ### checkbox/
-`--checkboxFill` · `--checkboxFillChecked` · `--checkboxFillDisabled`
-`--checkboxBorder` · `--checkboxBorderHover` · `--checkboxBorderError`
+`--checkboxFill` · `--checkboxFillChecked` · `--checkboxFillDisabled` · `--checkboxFillDisabledChecked`
+`--checkboxBorder` · `--checkboxBorderHover` · `--checkboxBorderFocus` · `--checkboxBorderError` · `--checkboxBorderSelectedTop` · `--checkboxBorderSelectedBottom`
 `--checkboxCheck` · `--checkboxDisabled` · `--checkboxDisabledIcon`
 
-### chip/
-`--chipFill` · `--chipSelectedFill` · `--chipText` · `--chipSelectedText` · `--chipBorder` · `--chipSelectedBorder`
+### chipSelector/ (used by `@acko/chip`)
+`--chipSelectorOutlineBg` · `--chipSelectorBgHover` · `--chipSelectorActiveBg` · `--chipSelectorPressedBg` · `--chipSelectorSelectedBg` · `--chipSelectorDisabledBg`
+`--chipSelectorText` · `--chipSelectorHoverText` · `--chipSelectorActiveText` · `--chipSelectorSelectedText` · `--chipSelectorDisabledText`
+`--chipSelectorBorder` · `--chipSelectorHoverBorder` · `--chipSelectorPressedBorder` · `--chipSelectorSelectedBorder` · `--chipSelectorDisabledBorder`
+`--chipSelectorIcon` · `--chipSelectorSelectedIcon` · `--chipSelectorDisabledIcon`
 
 ### counter/
 Per hue — `--counter{Hue}GradientFrom` · `--counter{Hue}GradientTo` · `--counter{Hue}Border` (Pink, Purple, Blue)
 
 ### dropdown/
 `--dropdownFill` · `--dropdownFillDisabled` · `--dropdownBg`
-`--dropdownBorder` · `--dropdownBorderHover` · `--dropdownBorderFilled` · `--dropdownBorderDisabled` · `--dropdownBorderError` · `--dropdownBorderOpen`
+`--dropdownBorder` · `--dropdownBorderHover` · `--dropdownBorderError`
 `--dropdownLabeltext` · `--dropdownLabelTextActive` · `--dropdownLabelTextDisabled`
 `--dropdownPlaceholderText` · `--dropdownFilledText` · `--dropdownFilledTextDisabled`
 `--dropdownHelperText` · `--dropdownHelperTextError` · `--dropdownHelperTextSuccess`
-`--dropdownIcon` · `--dropdownIconDisabled` · `--dropdownCheckIcon` · `--dropdownCheckboxBorder`
-`--dropdownFocusRing` · `--dropdownOptionHover` · `--dropdownOptionSelectedBg` · `--dropdownOptionFill` · `--dropdownOptionText` · `--dropdownPanelFill` · `--dropdownPanelBorder`
+`--dropdownIcon` · `--dropdownIconDisabled` · `--dropdownCheckIcon` · `--dropdownFocusRing`
+`--dropdownPanelFill` · `--dropdownPanelBorder` · `--dropdownOptionFill` · `--dropdownOptionFillDisabled` · `--dropdownOptionHover` · `--dropdownOptionSelectedBg` · `--dropdownOptionSelectedText` · `--dropdownOptionText` · `--dropdownOptionTextDisabled`
 
 ### icon/
 `--iconPrimary` · `--iconSecondary` · `--iconTertiary` · `--iconDisabled` · `--iconInvert`
-`--iconBrand` · `--iconLink` · `--iconStaticLight` · `--iconStaticDark`
+`--iconBrand` · `--iconLink` · `--iconError` · `--iconStaticLight` · `--iconStaticDark`
 
-### inputField/
+### inputField/ (used by `@acko/text-input`)
 `--inputFieldFill` · `--inputFieldFillDisabled`
-`--inputFieldBorder` · `--inputFieldBorderHover` · `--inputFieldBorderFilled` · `--inputFieldBorderError`
+`--inputFieldBorder` · `--inputFieldBorderHover` · `--inputFieldBorderFilled` · `--inputFieldBorderFocus` · `--inputFieldBorderErrorTop` · `--inputFieldBorderErrorBottom`
 `--inputFieldLabeltext` · `--inputFieldLabelTextActive` · `--inputFieldLabelTextDisabled`
 `--inputFieldPlaceholderText` · `--inputFieldFilledText` · `--inputFieldFilledTextDisabled`
 `--inputFieldHelperText` · `--inputFieldHelperTextError` · `--inputFieldHelperTextSuccess`
 `--inputFieldIconSuccess` · `--inputFieldFocusRing`
 
-### otp/
+### otp/ (used by `@acko/otp-input`)
 `--otpFill` · `--otpFillDisabled` · `--otpFocusFill`
-`--otpBorder` · `--otpBorderDisabled` · `--otpBorderError` · `--otpFocusBorder`
+`--otpBorder` · `--otpBorderDisabled` · `--otpBorderError` · `--otpBorderErrorBottom` · `--otpFocusBorder`
 `--otpLabeltext` · `--otpLabelTextDisabled`
 `--otpDigitText` · `--otpDigitTextDisabled`
 `--otpHelperText` · `--otpHelperTextError` · `--otpHelperTextSuccess`
 
 ### progress/
-`--progressTrack` · `--progressFill` · `--progressFillDisabled`
-`--progressLabelText` · `--progressLabelTextDisabled` · `--progressValueText` · `--progressValueTextDisabled` · `--progressHelperText`
+`--progressTrack` · `--progressFill` · `--progressDisable`
+`--progressLabel` · `--progressLabelDisabled` · `--progressValue` · `--progressValueDisabled` · `--progressHelperText`
 
 ### radio/
-`--radioFill` · `--radioFillChecked` · `--radioFillDisabled`
-`--radioBorder` · `--radioBorderHover` · `--radioBorderFocus` · `--radioBorderError` · `--radioBorderSelected`
+`--radioFill` · `--radioFillChecked` · `--radioFillDisabled` · `--radioCardSelected`
+`--radioBorder` · `--radioBorderHover` · `--radioBorderFocus` · `--radioBorderError` · `--radioBorderDisabled` · `--radioBorderSelectedTop` · `--radioBorderSelectedBottom`
 `--radioCheck` · `--radioDisabledIcon`
 
 ### separator/
 `--separatorLine` · `--separatorLineStrong` · `--separatorLabelText`
 
 ### slider/
-`--sliderThumbBg` · `--sliderThumbStrokeFrom` · `--sliderThumbStrokeTo`
-`--sliderTrackActiveFrom` · `--sliderTrackActiveTo`
-`--sliderTrackInactiveFrom` · `--sliderTrackInactiveTo` · `--trackInactive`
+`--sliderThumbBg` · `--sliderThumbBgDisabled` · `--sliderThumbStrokeFrom` · `--sliderThumbStrokeTo` · `--sliderThumbStrokeFocus` · `--sliderThumbStrokeDisabled`
+`--sliderTrackActiveFrom` · `--sliderTrackActiveTo` · `--sliderTrackInactive` · `--sliderTrackDisabled`
+`--sliderFillDisabledFrom` · `--sliderFillDisabledTo`
 
-### switch (maps to toggle/)
-`--switchTrackOff` · `--switchTrackOn` · `--switchTrackDisabledOff` · `--switchTrackDisabledOn`
-`--switchThumbOff` · `--switchThumbOn` · `--switchThumbDisabled`
-`--switchLabel` · `--switchLabelDisabled`
-
-### table/
-`--tableBorder` · `--tableHeaderBg` · `--tableHeaderText` · `--tableRowHover` · `--tableStripe`
-
-### tabs/
-`--tabsPillBg` · `--tabsPillActiveBg` · `--tabsPillActiveText` · `--tabsPillOuterBorder`
-`--tabsTextInactive` · `--tabsTextDisabled`
-
-### textarea/
-Same pattern as inputField — prefix `--textarea*` instead of `--inputField*`
-
-### toggle/
+### toggle/ (used by `@acko/switch`)
 `--toggleFill` · `--toggleFillOn` · `--toggleFillDisabled` · `--toggleThumb` · `--toggleThumbDisabled`
 
-### tooltip/
-`--tooltipBg` · `--tooltipText`
+There are no `--switch*` tokens — `switch.css` reads these.
 
-### wizard/
-`--wizardActiveBg` · `--wizardActiveShadowTop` · `--wizardActiveShadowBottom` · `--wizardActiveText`
-`--wizardDoneBg` · `--wizardDoneText`
-`--wizardConnectorDone` · `--wizardConnectorUpcoming`
-`--wizardUpcomingBorder` · `--wizardUpcomingText`
+### track/
+`--trackInactive`
 
-### toast/
-`--toastInfoSurface` · `--toastInfoBorder` · `--toastInfoText` (and Success, Warning, Error variants)
+### textarea/
+Same pattern as inputField — prefix `--textarea*` instead of `--inputField*`, with two differences: one `--textareaBorderError` (no Top/Bottom pair) and no `BorderFocus` token.
 
-### dialog / drawer / skeleton / pagination
-`--dialogBg` · `--dialogOverlay` · `--dialogBorder` · `--drawerBg` · `--drawerOverlay`
-`--skeletonBase` · `--skeletonShimmer` · `--paginationActiveBg` · `--paginationActiveText`
+### Token-only groups (no package in the boilerplate)
+**table/** `--tableBorder` · `--tableBorderHeader` · `--tableHeaderBg` · `--tableHeaderText` · `--tableRowFill` · `--tableRowFillSelected` · `--tableRowHover` · `--tableStripe` · `--tableCellText`
+**tabs/** `--tabsPillBg` · `--tabsPillActiveBg` · `--tabsPillActiveText` · `--tabsPillOuterBorder` · `--tabsTextInactive` · `--tabsTextDisabled` · `--tabsItemText` · `--tabsItemTextHover` · `--tabsItemTextSelected` · `--tabsItemTextDisabled` · `--tabsIndicator` · `--tabsIndicatorHover` · `--tabsIndicatorActive` · `--tabsCountBg` · `--tabsCountText` · `--tabsBarBorder` · `--tabsFocusRing`
+**tooltip/** `--tooltipBg` · `--tooltipText`
+**wizard/** `--wizardActiveBg` · `--wizardActiveShadowTop` · `--wizardActiveShadowBottom` · `--wizardActiveText` · `--wizardDoneBg` · `--wizardDoneText` · `--wizardConnectorDone` · `--wizardConnectorUpcoming` · `--wizardUpcomingBorder` · `--wizardUpcomingText`
+**segmented/** `--segmentedTrackBg` · `--segmentedSegmentText` · `--segmentedSegmentTextSelected` · `--segmentedSegmentTextDisabled` · `--segmentedSegmentFillHover` · `--segmentedSegmentFillActive` · `--segmentedSegmentFillSelected`
+**pilltabs/** `--pilltabsOutlineBg` · `--pilltabsBgHover` · `--pilltabsDisabledBg` · `--pilltabsBorder` · `--pilltabsSelectedBorder` · `--pilltabsDisabledBorder` · `--pilltabsText` · `--pilltabsSelectedText` · `--pilltabsDisabledText` · `--pilltabsIcon` · `--pilltabsSelectedIcon` · `--pilltabsDisabledIcon`
+
+### dialog / skeleton
+No component tokens. `@acko/dialog`, `@acko/skeleton` (and `@acko/toggle`, `@acko/form`, `@acko/label`, `@acko/input-group`) ship CSS in 4.0.3 that still reads removed v1 `--color*` tokens, so their colours fall back to transparent / inherited. The boilerplate shim covers dialog and skeleton. When styling around them, use semantic tokens (`--surfaceCardDefault`, `--surfaceOverlayDefault`, `--textPrimary`, `--borderDefaultSubtle`) — never reintroduce `--color*` names.
 
 ---
 
@@ -194,7 +207,7 @@ Same pattern as inputField — prefix `--textarea*` instead of `--inputField*`
 1. Identify the semantic role it maps to (see `semantics.md`).
 2. Name it `{component}/{camelCaseRole}` — no color words, no theme words.
 3. Create in the **Components** collection (single `Value` mode).
-4. Set its value to a `VARIABLE_ALIAS` pointing to a **Semantics** token. Never point to Brand or Primitives directly.
+4. Set its value to a `VARIABLE_ALIAS` pointing to a **Semantics** token. Alias a Brand token only when no semantic token matches in both Light and Dark. Never point to Primitives directly.
 5. Set scope: `TEXT_FILL`, `FRAME_FILL + SHAPE_FILL`, or `STROKE_COLOR` — never `ALL_SCOPES`.
 6. Bind the canvas layer to this component token (not to the Semantics token directly).
 

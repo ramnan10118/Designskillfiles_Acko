@@ -125,7 +125,7 @@ These backgrounds **must** behave as **full-bleed**: they span **edge to edge** 
 
 ```html
 <!-- Outer: full viewport width ONLY — background / gradient here -->
-<section class="full-bleed" style="background: linear-gradient(180deg, var(--fillBrandSubtle) 0%, var(--surfaceBase) 100%);">
+<section class="full-bleed" style="background: linear-gradient(180deg, var(--surfaceBrandSubtle) 0%, var(--surfacePagePrimary) 100%);">
   <!-- Inner: section container — max-width, gutters, grid -->
   <div class="section-container">
     <div class="hero-grid"><!-- e.g. headline column + form column --></div>
@@ -188,12 +188,12 @@ Use cards when content needs to be:
 - Selected or acted on individually
 - Distinguished from surrounding content
 
-Card styling: `border-radius: var(--radius4xl)` · primary cards: `box-shadow: var(--shadowXs)` · secondary cards: no shadow
+Card styling (owned by `@acko/card`): `border-radius: var(--radius5xl)` (24px) · `variant="primary"`: `box-shadow: var(--shadowXs)` · `variant="secondary"`: no shadow
 
 ### Card Spacing
 
 - **Gap between cards:** at least `gap-12` (12px) between any two adjacent cards
-- **Internal padding:** cards use `padding="md"` (20px) by default
+- **Internal padding:** `Card` is a padding-free shell (no `padding` prop) — put content in `CardBody` (16px padding, 12px gap between parts). See `cards.md`.
 
 ### When to Use a Flat Surface
 
@@ -202,7 +202,7 @@ Use flat surfaces (no card, just spacing + dividers) when:
 - Content is part of a continuous list or feed
 - Items are related and belong to the same group
 
-Divider: `border-bottom: var(--borderHairline) solid var(--borderDefault)`
+Divider: `<Separator />` from `@acko/separator`, or `border-bottom: var(--borderHairline) solid var(--borderDefaultSoft)` (same colour as the Separator line)
 
 ### When to Use No Surface
 
@@ -224,9 +224,9 @@ Use no surface (spacing only) when:
 ```
 [Header / Progress indicator]
   ↓ gap-32
-[Screen title — heading-lg or heading-xl]
+[Screen title — heading-xl or heading-2xl]
   ↓ gap-8
-[Supporting subtitle — body-md]
+[Supporting subtitle — body-lg-regular]
   ↓ gap-32
 [Primary content area]
   ↓ gap-40
@@ -252,11 +252,11 @@ Spacing uses the 1px-base Tailwind scale (see `scales.md`). Example: `gap-8` = 8
 ### Form Screen
 
 ```
-[Field label — label-lg]
+[Field label — label-md-medium]
   ↓ gap-8
 [Input]
   ↓ gap-4
-[Helper text or error — label-md]
+[Helper text or error — label-sm-regular]
   ↓ gap-20
 [Next field]
 ```
@@ -279,7 +279,7 @@ Spacing uses the 1px-base Tailwind scale (see `scales.md`). Example: `gap-8` = 8
 - CTAs on mobile are always full width
 - Text never overflows its container — use `overflow-wrap: break-word`
 - Tap targets always minimum 44px
-- Font sizes never go below 12px (label-md); use 14px (body-sm) as the floor for body text
+- Font sizes never go below 12px (`label-sm-*`); use 14px (`body-md-regular`) as the floor for body text
 - No horizontal scroll — ever
 
 ## Information Density
@@ -287,15 +287,15 @@ Spacing uses the 1px-base Tailwind scale (see `scales.md`). Example: `gap-8` = 8
 ### Dense Content (Policy details, documents, claim history)
 
 - More breathing room, not less
-- Clear section headers using `heading-sm` variant
+- Clear section headers using the `heading-md` textStyle
 - Dividers using `--borderHairline` between logical groups
-- Line height: `body-md` or `body-lg` tokens (24–28px)
+- Line height: `body-lg-regular` (16px / 24px line height)
 
 ### Sparse Content (Onboarding, success states, single actions)
 
 - Generous whitespace to signal importance
 - One thing at a time — don't fill empty space
-- Large typography (`heading-xl` or `display-sm`), centered layout, single CTA
+- Large typography (`heading-2xl` or `display-md`), centered layout, single CTA
 
 ### Loading States
 
@@ -312,10 +312,10 @@ Empty states are never blank. They always:
 3. Tell the user exactly what to do next
 
 ```
-[Icon — lucide-react or /public/assets/icons/, size-40]
-[Title — heading-md]
+[Icon — @acko/icons in a size-32 wrapper (see iconography.md)]
+[Title — heading-lg]
   ↓ gap-8
-[Body — body-md, secondary color]
+[Body — body-lg-regular, color="secondary"]
   ↓ gap-24
 [Primary CTA]
 ```
@@ -327,7 +327,7 @@ Never leave a user at a dead end.
 ### Do
 
 - Use the ACKO component package as-is
-- Compose layouts using Stack, Grid, and Container components
+- Compose layouts with Tailwind flex/grid utilities and the Section Container pattern (ACKO ships no Stack/Grid/Container components)
 - Use component variants as designed — don't override internal styles
 
 ### Never

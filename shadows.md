@@ -4,7 +4,7 @@ description: Shadow tokens — primitive and semantic shadows for elevation hier
 
 # Shadow Tokens
 
-**Source of truth:** `@acko/tokens@2.0.3` → `tokens.css`
+**Source of truth:** `@acko/tokens@4.0.3` → `tokens.css`
 
 ---
 
@@ -23,20 +23,21 @@ description: Shadow tokens — primitive and semantic shadows for elevation hier
 
 ## Effect-style shadows (Figma: Effect Styles)
 
-| CSS var | Use Case |
-|---|---|
-| `--shadowXs` | Primary card elevation; page Secondary surface elevation; `<Surface variant="secondary">` elevation |
-| `--shadowS` | Light elevation |
-| `--shadowM` | Medium elevation |
-| `--shadowL` | Cards, dropdowns |
-| `--shadowXl` | Modals, dialogs |
+| CSS var | Tailwind | Use Case |
+|---|---|---|
+| `--shadowXs` | `shadow-xs` | Primary card elevation (`<Card variant="primary">`) |
+| `--shadowS` | `shadow-s` | Light elevation |
+| `--shadowM` | `shadow-m` | Medium elevation |
+| `--shadowL` | `shadow-l` | Dialogs, sheets |
+| `--shadowXl` | `shadow-xl` | Modals, popovers |
 
 `--shadowXs` value:
 ```css
 0px 5px 10px 0px rgba(0,0,0,0.02),
-0px 18px 18px 0px rgba(0,0,0,0.02),
-0px 41px 25px 0px rgba(0,0,0,0.01)
+0px 18px 18px 0px rgba(0,0,0,0.02)
 ```
+
+`<Surface>` variants are flat — no shadow on any variant.
 
 **Legacy names removed:** `--shadowSm`, `--shadowMd`, `--shadowLg`, `--shadow2xl` → use `--shadowS`, `--shadowM`, `--shadowL`, `--shadowXl`.
 
@@ -44,9 +45,13 @@ description: Shadow tokens — primitive and semantic shadows for elevation hier
 
 ## Semantic shadow aliases
 
-| Token | Maps to | Use Case |
-|---|---|---|
-| Dropdown panel | `--elevationDropdown` → `--elevationE4` | Dropdown menus, popovers |
+| Token | Maps to | Tailwind | Use Case |
+|---|---|---|---|
+| `--elevationCard` | `--elevationE3` | `shadow-card` | Card-level elevation |
+| `--elevationPopover` | `--elevationE2` | `shadow-popover` | Small popovers |
+| `--elevationModal` | `--elevationE4` | `shadow-modal` | Dropdown menu panel, drawers (what `@acko/dropdown` and `@acko/drawer` ship) |
+
+`--elevationDropdown` was removed — use `--elevationModal`.
 
 ---
 
@@ -67,16 +72,25 @@ Use the semantic border focus token — **not** a dedicated shadow token:
 ```css
 :focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--borderFocus);
+  box-shadow: 0 0 0 2px var(--borderFocus);
 }
 ```
 
-`--borderFocus` → `alphaPrimaryA700` (light) · `alphaPrimaryA600` (dark)
+`--borderFocus` → `--brandAlphaMedium` → `alphaPurpleA300` (both themes; brand-aware)
 
 Component-scoped focus rings alias the same semantic:
 - `--inputFieldFocusRing` → `--borderFocus`
 - `--textareaFocusRing` → `--borderFocus`
-- `--dropdownFocusRing` → `--borderSelected`
+- `--dropdownFocusRing` → `--borderFocus` (also used by tappable `Card` / `Surface`)
+- `--checkboxBorderFocus`, `--radioBorderFocus` → `--borderFocus`
+
+Buttons and chips use a two-ring focus (page-coloured gap, then the brand ring):
+
+```css
+box-shadow:
+  0 0 0 2px var(--buttonFocusRingInner),   /* --surfacePagePrimary */
+  0 0 0 4px var(--buttonFocusRingOuter);   /* --borderFocus */
+```
 
 **Legacy removed:** `--shadowFocusRing`, `--colorPrimaryRing`
 
@@ -84,20 +98,22 @@ Component-scoped focus rings alias the same semantic:
 
 ## Badge gradient pattern
 
-Solid badges use a vertical gradient fill with a solid border — no shadows:
+Solid badges use a flat hue fill with a 1px **vertical gradient stroke** — no shadows:
 
 ```css
-background: linear-gradient(0deg, var(--badgePurpleGradientFrom), var(--badgePurpleGradientTo));
-border: 1px solid var(--badgePurpleBorder);
+border: 1px solid transparent;
+background:
+  linear-gradient(var(--badgePurpleFill), var(--badgePurpleFill)) padding-box,
+  linear-gradient(180deg, var(--badgePurpleGradientFrom), var(--badgePurpleGradientTo)) border-box;
 ```
 
-Counter badges: `--counter{Hue}GradientFrom/To/Border`
+Counter badges: `--counter{Pink,Purple,Blue}GradientFrom/To/Border`
 
 ---
 
 ## Rules
 
-- Shadows are heavier in dark mode to remain visible on dark surfaces
+- Shadow tokens are theme-agnostic (defined once on `:root`) — on dark surfaces lean on surface contrast and `--borderDefaultSoft` rather than a heavier shadow
 - Prefer `box-shadow` over `border` for hairline edges
 - Never use harsh drop shadows — keep them diffused
-- Never use `outline:` for focus — use `box-shadow: 0 0 0 3px var(--borderFocus)`
+- Never remove the focus indicator — use `box-shadow: 0 0 0 2px var(--borderFocus)`

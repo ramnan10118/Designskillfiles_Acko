@@ -123,7 +123,7 @@ Pick **one** of three sizes for every standalone icon. The utility number **equa
 
 **When in doubt:** normal card icon → `size-24`.
 
-Icons ship as `1em` SVGs and **`@acko/icons` v3 may not accept `className`**. Wrap standalone icons when needed:
+Icons ship as `1em` SVGs, and **`@acko/icons` 4.0.3 does not accept `className` in a Vite app**: the package re-exports `.svg` files and `vite/client` types `*.svg` as `string`, so `className` on an icon fails `tsc` (TS2322) while hyphenated props like `aria-hidden` pass. Always size standalone icons with a wrapper:
 
 ```tsx
 // ✅ size-24 — normal card tile
@@ -144,7 +144,7 @@ Icons ship as `1em` SVGs and **`@acko/icons` v3 may not accept `className`**. Wr
 // ❌ Bare icon — inherits label text size, looks tiny in tiles
 <Coverage aria-hidden="true" />
 
-// ❌ Old Tailwind habit — 4px not 16px
+// ❌ className on the icon — fails tsc, and size-4 is 4px not 16px
 <Coverage className="size-4" aria-hidden="true" />
 
 // ❌ Never use width/height props
@@ -162,7 +162,7 @@ Icons ship as `1em` SVGs and **`@acko/icons` v3 may not accept `className`**. Wr
 // ✅ No size class needed inside Button
 <Button variant="primary" iconRight={<ArrowRight />}>Continue</Button>
 
-// ❌ Do not add size class on button icons
+// ❌ Do not add a size class on button icons (and never className on an icon)
 <Button iconRight={<ArrowRight className="size-16" />}>Continue</Button>
 ```
 
@@ -176,7 +176,7 @@ Icons ship as `<svg width="1em" height="1em" …>`. They scale from **parent fon
 
 | Usage | Rule |
 |-------|------|
-| Standalone (cards, lists, hero tiles) | **Always** size the icon — `size-16` / `size-24` / `size-32` per simple rule above (wrapper if no `className` on icon) |
+| Standalone (cards, lists, hero tiles) | **Always** size the icon — `size-16` / `size-24` / `size-32` per simple rule above, on a wrapper `<span>` (never `className` on the icon) |
 | Inside `@acko/button` `iconLeft` / `iconRight` | **Never** add `size-*` — `.acko-button-icon` in `@acko/css` handles it |
 | Inside `@acko/badge` `icon` prop | **Never** add `size-*` — `.acko-badge-icon-el` handles it |
 
@@ -184,7 +184,7 @@ Icons ship as `<svg width="1em" height="1em" …>`. They scale from **parent fon
 // ❌ Icon inherits ~12–14px label text — looks tiny in a 48px tile
 <Coverage aria-hidden="true" />
 
-// ✅ Explicit size via wrapper (preferred when icon has no className prop)
+// ✅ Explicit size via wrapper (the supported way — icons don't take className)
 <span className="inline-flex size-24 shrink-0 [&_svg]:size-full" aria-hidden="true">
   <Coverage aria-hidden="true" />
 </span>
@@ -209,7 +209,7 @@ If `index.css` redefines Tailwind `--spacing` after `@acko/tokens`, packaged `@a
 ### Pre-ship icon audit
 
 - [ ] Every standalone icon follows the **simple rule**: `size-16` (small) · `size-24` (normal) · `size-32` (large) — or pattern-specific size from `cards.md`
-- [ ] No bare `<Icon />` without a size class outside Button/Badge
+- [ ] No bare `<Icon />` without a `size-{n}` wrapper outside Button/Badge, and no `className` on any icon
 - [ ] No `size-3`, `size-4`, `w-5`, `h-6` used for icon dimensions
 - [ ] Button/badge icons have **no** `size-*` className
 - [ ] No raw `<svg>` or non-`@acko/icons` imports
@@ -228,14 +228,14 @@ If `index.css` redefines Tailwind `--spacing` after `@acko/tokens`, packaged `@a
 ## Accessibility
 
 - Always add `aria-hidden="true"` on **decorative** icons (icons that add no information beyond the label)
-- Icons used **without a label** (icon-only buttons) must have `aria-label` on the button, not the icon
+- Icons used **without a visible label** (icon-only buttons) need an accessible name on the button, not the icon. With `@acko/button` `iconOnly`, `children` is required and becomes that name (rendered `sr-only`); Button and Badge already set `aria-hidden` on their icon slots
 
 ```tsx
 // Decorative — icon adds no new info beyond the button label
 <Button iconRight={<ArrowRight aria-hidden="true" />}>Continue</Button>
 
 // Icon-only — label lives on the button
-<Button variant="ghost" iconOnly iconLeft={<Close aria-hidden="true" />} aria-label="Close dialog" />
+<Button variant="ghost" iconOnly iconRight={<Close />}>Close dialog</Button>
 ```
 
 ## Anti-Patterns
@@ -244,11 +244,11 @@ If `index.css` redefines Tailwind `--spacing` after `@acko/tokens`, packaged `@a
 |-------|-----|
 | Import from any library other than `@acko/icons` | `import { ... } from "@acko/icons"` only |
 | Write raw `<svg>` markup inline | Use the named component from `@acko/icons` |
-| Set `width` / `height` props on an icon | Use `className="size-{n}"` |
+| Set `width` / `height` props or `className` on an icon | Wrap it: `<span className="inline-flex size-{n} shrink-0 [&_svg]:size-full">` |
 | Use `ChevronRight` on a primary CTA button | Use `ArrowRight` — it's an action, not a reveal |
 | Use `ArrowDown` for accordion toggle | Use `ChevronDown` — it's an expand, not navigation |
 | Use `ArrowRight` for dropdown trigger | Use `ChevronDown` — it opens a menu in place |
 | Add `size-*` className to icons inside `@acko/button` | Let the button CSS layer handle icon size |
 | Decorative icon without `aria-hidden="true"` | Always hide decorative icons from screen readers |
 | Use old 4px-base sizing (`size-3`, `size-4`, `w-6`, `h-6`) | Use `size-12`, `size-16`, `size-24` — the number is the pixel value |
-| Render bare `<Icon />` outside Button/Badge | Always add `className="size-16"`, `size-24`, or `size-32` per sizing table |
+| Render bare `<Icon />` outside Button/Badge | Always wrap it in a `size-16`, `size-24`, or `size-32` span per sizing table |

@@ -17,8 +17,8 @@ Layer 1 — Primitives             Layer 2 — Semantics       Layer 3 — Compo
 primitives.md                    semantics.md              components.md
 scales.md (spacing/sizing/       (role aliases like        Component CSS
 opacity/z-index/breakpoints)     --textPrimary,            consumes Layer 2/3
-radii.md                         --fillBrand,              tokens only.
-shadows.md                       --surfaceBase)
+radii.md                         --surfaceActionDefault,   tokens only.
+shadows.md                       --surfacePagePrimary)
 typography.md (font tokens)
 acko-motion-system (see separate skill)
 ```
@@ -58,7 +58,7 @@ NEVER change font weight on hover or selected state.
 NEVER reference a primitive token directly in a component — always go through semantics.
 
 NEVER use --space-* tokens — they have been removed; use Tailwind utilities (gap-12, p-16, etc.) per scales.md.
-NEVER use outline: for focus states — use box-shadow: 0 0 0 3px var(--borderFocus) per shadows.md.
+NEVER use outline: for focus states — use a box-shadow ring built from var(--borderFocus) (`box-shadow: 0 0 0 2px var(--borderFocus)`) per ui-polish.md.
 NEVER use the old 4px-base Tailwind utility numbers (gap-2 for 8px) — the system uses 1px-base, so the utility number equals the pixel value (gap-8 for 8px). See scales.md.
 
 NEVER add an app-level `@theme` / `index.css` override for Tailwind's `--spacing` when `@acko/tokens` is imported. `@acko/tokens` already defines `--spacing` (1px-per-unit base). A second definition desyncs packaged `@acko/*` component CSS from your utilities and breaks layouts. See **Tailwind spacing and @acko/tokens** below and scales.md.
@@ -67,7 +67,7 @@ NEVER place a card primary title and supporting body in a left/right split row �
 
 NEVER place a title-reference Badge beside or below the title — only above the title (top-edge overlap allowed). See cards.md.
 
-NEVER render a standalone @acko/icons component without className="size-{n}" — except inside @acko/button iconLeft/iconRight or @acko/badge icon prop where @acko/css handles sizing. See iconography.md.
+NEVER render a standalone @acko/icons component without a size-{n} wrapper (`<span className="inline-flex size-24 shrink-0 [&_svg]:size-full">`) — and never pass className to the icon itself (icons are typed as `string` under vite/client, so className fails tsc). Exception: inside @acko/button iconLeft/iconRight or @acko/badge icon prop, where @acko/css handles sizing. See iconography.md.
 
 NEVER use size-4, w-6, h-6, etc. expecting 16–24px icons — on ACKO's 1px scale those values are 4–6px. Standalone icons: size-16 (small) · size-24 (normal card) · size-32 (large hero). See iconography.md.
 ```
@@ -101,14 +101,14 @@ Plain language a first-time insurance buyer would understand?
 ### Card or Flat Surface?
 
 ```
-Content scanned independently? → Card (--shadowXs on variant="primary" only; --radius4xl)
+Content scanned independently? → Card (--shadowXs on variant="primary" only; --radius5xl)
 Part of a list or feed?        → Flat surface with --borderHairline divider
 Inline content in a flow?      → No surface, spacing tokens only
 ```
 
-**Card primary vs secondary:** Same `--cardFillDefault` + `--cardBorderDefault` — elevation (`--shadowXs`) is the only differentiator. See `cards.md` § Part 1.
+**Card primary vs secondary:** Same `--cardFillDefault`; borders `--cardBorderDefault` / `--cardBorderSecondary` both resolve to `--borderDefaultSoft` — elevation (`--shadowXs`) is the only visual differentiator. `Card` is a padding-free shell with parts (`CardMedia`, `CardBody`, `CardTitle`, `CardAction`, …). See `cards.md`.
 
-**Page surface Primary vs Secondary:** Primary canvas = `--surfaceBase`. Differentiated bands = **`<Surface>` full-bleed** (`w-full rounded-none`). **Form fields only** (`TextInput`, `Dropdown`, etc.) must never sit on a bare Surface — wrap in a Card. See `cards.md` § Surface content contract.
+**Page surface Primary vs Secondary:** Primary canvas = `--surfacePagePrimary`. Differentiated bands = **`<Surface variant="secondary">` full-bleed** (`w-full rounded-none`), which should paint `--surfacePageSecondary`. In 4.0.3, Surface's `primary`/`secondary` CSS still points at the removed `--surfaceBasePrimary`/`--surfaceBaseSecondary`, so without a fix the band renders transparent. The ACKO boilerplate's `src/index.css` ships a compatibility shim that maps these to 4.0.3 tokens. Keep that block; if a project wasn't set up from the boilerplate, copy it in. Don't hand-roll fills. **Form fields only** (`TextInput`, `Dropdown`, etc.) must never sit on a bare Surface — wrap in a Card. See `cards.md` § Surface content contract.
 
 ## Review Checklist
 
@@ -125,12 +125,12 @@ Before shipping any UI:
 - [ ] Keyboard navigation works
 - [ ] All icon buttons have aria labels
 - [ ] Forms submit on Enter / Cmd+Enter
-- [ ] Input font size minimum 16px (body-md)
+- [ ] Input font size minimum 16px (e.g. `body-lg-regular` / `label-lg-*`)
 - [ ] Loading states for all async content
 - [ ] Error states have resolution paths
 - [ ] No layout shift on dynamic content
 - [ ] No `transition: all`
-- [ ] Focus states use `box-shadow: 0 0 0 3px var(--borderFocus)` — never `outline:`
+- [ ] Focus states use a `box-shadow` ring from `--borderFocus` (`0 0 0 2px var(--borderFocus)`, per ui-polish.md) — never `outline:`
 - [ ] z-index uses defined scale tokens only
 - [ ] Tailwind utility numbers use the 1px-base mapping (`gap-8` for 8px, not `gap-2`)
 - [ ] No app-level `--spacing` override — must match `@acko/tokens` only (see **Tailwind spacing and @acko/tokens**)
@@ -140,7 +140,7 @@ Before shipping any UI:
 - [ ] Page secondary bands: `<Surface variant="secondary">` full-bleed (`w-full rounded-none`); cards on secondary bands use `variant="secondary"`
 - [ ] Surface content contract: form fields (`TextInput`, `Dropdown`, `Checkbox`, etc.) inside Cards only — never on bare Surface/page canvas; Surface always full-bleed (`w-full rounded-none`)
 - [ ] Selectable add-on line items: use **AddOnCheckboxCard** pattern (cards.md §11) — strip + optional badge row + checkbox/title; nested `Checkbox` uses `stopPropagation`; not the `Card` component
-- [ ] Standalone icons follow the **simple rule**: `size-16` (small) · `size-24` (normal card) · `size-32` (hero) — not bare `<Icon />` (see iconography.md)
+- [ ] Standalone icons follow the **simple rule**: `size-16` (small) · `size-24` (normal card) · `size-32` (hero) on a wrapper `<span>` — not bare `<Icon />`, not `className` on the icon (see iconography.md)
 - [ ] Responsiveness checklist from [responsiveness.md](responsiveness.md) — type downshift, grid collapse, CTA full-width, component downshifts
 
 ### Layer 1 — Primitives (raw values)
@@ -149,14 +149,14 @@ Before shipping any UI:
 |------|-------------|
 | [primitives.md](primitives.md) | Raw color palette: greys, purples, status colors, accent colors, alpha tokens. WCAG contrast notes. |
 | [scales.md](scales.md) | Spacing (1px-base), component sizing (`h-32`–`h-64`), opacity scale, z-index scale, breakpoints, `--borderHairline`. |
-| [radii.md](radii.md) | Border-radius tokens: `--radiusSm`, `--radiusMd`, `--radius2xl`, `--radius4xl`, `--radiusFull`, inset radii. |
-| [shadows.md](shadows.md) | Elevation shadows + `--shadowFocusRing` for focus states + `--shadowBorder`/`--shadowBtnInner` for buttons. |
+| [radii.md](radii.md) | Border-radius tokens: `--radiusZero`–`--radius9xl`, `--radiusFull`, brand radii (`--brandRadiusCard`, `--brandRadiusButton`). |
+| [shadows.md](shadows.md) | Elevation shadows `--shadowXs`–`--shadowXl`, inner shadows `--shadowInnerS/M/L`, focus rings built from `--borderFocus`. |
 
 ### Layer 2 — Semantics (role-based aliases)
 
 | File | What's in it |
 |------|-------------|
-| [semantics.md](semantics.md) | All color role tokens: `--textPrimary`, `--surfaceBase`, `--fillBrand`, `--borderDefault`, status/accent/disabled families. Light + dark theme mappings. Legacy `--color*` migration table. |
+| [semantics.md](semantics.md) | All color role tokens: `--textPrimary`, `--surfacePagePrimary`, `--surfaceActionDefault`, `--borderDefaultSoft`, status/accent/disabled families. Light + dark theme mappings. Migration table for removed v1 names. |
 
 ### Layer 3 — Component tokens
 
@@ -168,17 +168,17 @@ Before shipping any UI:
 
 | File | What's in it |
 |------|-------------|
-| [typography.md](typography.md) | Font family, type scale tokens (display/heading/body/label), Tailwind size mapping, button font scale, the `<Typography>` component API (variants, weights, color values, common patterns), text casing rules. |
+| [typography.md](typography.md) | Font family, type scale tokens (display/heading/body/label/helper/article), Tailwind size mapping, button font scale, the `<Typography>` component API (`textStyle` values, color values, common patterns), text casing rules. |
 | [iconography.md](iconography.md) | Icon library, arrow vs chevron semantics, size table (1px-base utilities), **tiny-icon troubleshooting**, placement, anti-patterns. |
 | [layout.md](layout.md) | Breakpoints, section container, full-bleed two-layer pattern, gutters, grid rules, layout hierarchy, spacing rhythm, surface decisions, page templates, responsive composition, info density, empty states, non-negotiable rules. **For breakpoints on new work, prefer [responsiveness.md](responsiveness.md).** |
 | [responsiveness.md](responsiveness.md) | **Canonical breakpoints (600px / 1024px)**, typography downshift swap table, layout rearrangement rules, component downshifts (table→cards, nav→hamburger), pre-ship checklist. Read before any screen. |
-| [acko-motion-system](../acko-motion-system/SKILL.md) | Custom Acko motion system — major opens 500–600ms, exits 350–450ms, easing tokens, page transitions, pattern library, reduced motion, developer handoff. Read `references/` pages as needed. |
+| [acko-motion-system](acko-motion-system/SKILL.md) | Custom Acko motion system — major opens 500–600ms, exits 350–450ms, easing tokens, page transitions, pattern library, reduced motion, developer handoff. Read `references/` pages as needed. |
 
 ### Layer 3 — Component & UX usage
 
 | File | What's in it |
 |------|-------------|
-| [cards.md](cards.md) | Card base API and **43 typed card patterns** in two tracks: **§1–§11** ACKO product cards (PolicyCard, PromoCard, AlertCard, DecisionCard, ServiceTile, NetworkCard, StatusCard, CommerceCard, ContentCard, **PlanRadioCard** §10, **AddOnCheckboxCard** §11) + **§12–§43** Storybook reference patterns. Includes core + extended slot vocabulary, layout hierarchy, badge placement, shell selection guide, token reference cheatsheet. |
+| [cards.md](cards.md) | Card base API (`Card` + parts `CardMedia` / `CardBody` / `CardTitle` / `CardAction` / …) and **43 typed card patterns** in two tracks: **§1–§11** ACKO product cards (PolicyCard, PromoCard, AlertCard, DecisionCard, ServiceTile, NetworkCard, StatusCard, CommerceCard, ContentCard, **PlanRadioCard** §10, **AddOnCheckboxCard** §11) + **§12–§43** Storybook reference patterns. Includes core + extended slot vocabulary, layout hierarchy, badge placement, shell selection guide, token reference cheatsheet. |
 | [forms-controls.md](forms-controls.md) | Inputs, buttons, validation timing, error handling, OTP, multi-step forms, CTA copy. |
 | [touch-accessibility.md](touch-accessibility.md) | Tap targets, hover on touch, keyboard nav, ARIA, reduced motion, time-limited actions. |
 | [performance.md](performance.md) | Image optimization, code splitting, list virtualization, React patterns, Vite config. |
